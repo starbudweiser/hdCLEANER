@@ -626,21 +626,77 @@ struct SoclePopover<Keys: View>: View {
 
 // MARK: Menu de la barre de menus (plusieurs écrans)
 
+/// Position réelle d'une icône de barre de menus (coordonnées AppKit, origine en bas à gauche).
+///
+/// Avec plusieurs écrans, macOS peut afficher l'icône à un endroit et laisser sa fenêtre ailleurs (constaté sous
+/// macOS 27 : plus de 1 000 points d'écart après un passage par la barre d'un second écran). Au moment d'un clic dans
+/// la barre, le curseur est sur l'icône affichée : s'il est hors de la fenêtre connue, c'est lui qui fait foi.
+struct SocleMenuAnchor {
+    /// Dernière position périmée rencontrée et celle qui l'a remplacée : sert aux ouvertures sans clic (raccourci, menu).
+    private var correction: (stale: CGRect, real: CGRect)?
+
+    /// - Parameters:
+    ///   - known: rectangle de l'icône d'après sa fenêtre.
+    ///   - click: position du curseur si l'ouverture vient d'un clic dans la barre de menus, sinon nil.
+    ///   - barBottom: bas de la barre de menus de l'écran cliqué.
+    mutating func resolve(known: CGRect, click: CGPoint?, barBottom: CGFloat) -> CGRect {
+        guard let click else {
+            if let correction, correction.stale == known { return correction.real }
+            return known
+        }
+        let tolerance: CGFloat = 4
+        if known.insetBy(dx: -tolerance, dy: -tolerance).contains(click) {
+            correction = nil
+            return known
+        }
+        let real = CGRect(x: click.x - known.width / 2, y: barBottom, width: known.width, height: known.height)
+        correction = (known, real)
+        return real
+    }
+}
+
 extension NSStatusItem {
+    @MainActor private static var socleAnchors: [ObjectIdentifier: SocleMenuAnchor] = [:]
+
+    /// Rectangle de l'icône à l'écran et son écran. À utiliser pour placer un volet ou un panneau sous l'icône ;
+    /// à appeler pendant l'action du bouton pour que la position tienne compte du clic.
+    @MainActor func socleAnchor() -> (rect: NSRect, screen: NSScreen?)? {
+        guard let button, let w = button.window else { return nil }
+        let known = w.convertToScreen(button.convert(button.bounds, to: nil))
+        var click: NSPoint?
+        var barBottom = known.minY
+        if let type = NSApp.currentEvent?.type,
+           [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp].contains(type) {
+            let point = NSEvent.mouseLocation
+            if let screen = NSScreen.screens.first(where: { NSMouseInRect(point, $0.frame, false) }) {
+                let bar = max(screen.frame.maxY - screen.visibleFrame.maxY, NSStatusBar.system.thickness)
+                // Seul un clic dans la barre désigne l'icône ; un clic dans un menu ou une fenêtre ne dit rien d'elle.
+                if point.y >= screen.frame.maxY - bar - 1 {
+                    click = point
+                    barBottom = screen.frame.maxY - bar
+                }
+            }
+        }
+        var anchor = Self.socleAnchors[ObjectIdentifier(self)] ?? SocleMenuAnchor()
+        let rect = anchor.resolve(known: known, click: click, barBottom: barBottom)
+        Self.socleAnchors[ObjectIdentifier(self)] = anchor
+        let center = NSPoint(x: rect.midX, y: rect.midY)
+        return (rect, NSScreen.screens.first(where: { NSMouseInRect(center, $0.frame, false) }) ?? w.screen)
+    }
+
     /// Ouvre `menu` juste sous l'icône de la barre de menus. À utiliser à la place de `statusItem.menu` et de
     /// `menu.popUp(positioning:at:in: button)` : avec plusieurs écrans, macOS ouvre alors le menu loin de l'icône ou sur
-    /// le mauvais écran. La position est calculée en coordonnées d'écran à partir de la fenêtre de l'icône (celle de SON
-    /// écran, pas de l'écran actif), puis ramenée dans cet écran.
+    /// le mauvais écran. La position vient de `socleAnchor()` (fenêtre de l'icône, ou curseur si elle est périmée),
+    /// puis elle est ramenée dans l'écran.
     /// Mise en place : `item.menu = nil`, `button.sendAction(on: [.leftMouseUp, .rightMouseUp])`, et dans l'action du
     /// bouton : `item.socleShow(menu)`.
     @MainActor func socleShow(_ menu: NSMenu) {
-        guard let button, let w = button.window else { return }
-        let r = w.convertToScreen(button.convert(button.bounds, to: nil))
+        guard let (r, screen) = socleAnchor() else { return }
         var x = r.minX
-        if let sc = w.screen ?? NSScreen.screens.first(where: { $0.frame.intersects(r) }) {
-            x = min(max(x, sc.frame.minX), sc.frame.maxX - menu.size.width - 4)
-        }
+        if let frame = screen?.frame { x = min(max(x, frame.minX), frame.maxX - menu.size.width - 4) }
+        button?.highlight(true)
         menu.popUp(positioning: nil, at: NSPoint(x: x, y: r.minY - 4), in: nil)
+        button?.highlight(false)
     }
 }
 
