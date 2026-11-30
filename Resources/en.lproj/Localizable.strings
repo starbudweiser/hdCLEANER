@@ -14,7 +14,6 @@
 "about.menu" = "About hdCLEANER";
 "about.version" = "Version %@ (%@)";
 "about.collection" = "Part of the DESKTOP MAC TOOLKIT";
-"about.support" = "Support the project";
 "about.tagline" = "Finds what clutters your disk and frees it, without touching your files unless you say so.";
 "about.authors" = "Starbudweiser & Claude Code (Anthropic)";
 "about.license" = "MIT License. © 2026 Starbudweiser.";
@@ -512,7 +511,10 @@
 "fix.ext.removed" = "Extension removed: %@";
 "fix.ext.enableAll" = "Re-enable all";
 "fix.ext.summary" = "Switches act immediately and can be undone with a click. Only removals need an explicit click.";
+"about.support" = "Support the project";
 "fix.services.help" = "Entries of the Services menu and the right-click menu. Your original setting is kept: “Restore” puts it back.";
+"fix.services.shortcut" = "Shortcut from the Shortcuts app";
+"fix.services.shortcutUnknown" = "Shortcut not found (deleted?)";
 "fix.services.title" = "Context menu services";
 "fix.services.count" = "%ld · %ld hidden";
 "fix.services.summary" = "Finder is relaunched to apply the change.";

@@ -113,6 +113,27 @@ final class SystemFixesTests: XCTestCase {
         XCTAssertEqual(entries.first { $0.key == "b - U - n" }?.contextMenu, true)
     }
 
+    func testServiceSettingsKeepPresentationModes() {
+        let key = "(null) - 5806B372-F518-4BF9-9B4D-578EA0E75029 - runShortcutAsService"
+        let status: ServicesPrefs.Status = [key: ["presentation_modes": ["ContextMenu": false, "FinderPreview": true, "ServicesMenu": true, "TouchBar": false]],
+                                            "a - T - m": ["autre": "gardé"]]
+        let names = ServicesPrefs.shortcutNames("Compresser (les) fichiers (5806B372-F518-4BF9-9B4D-578EA0E75029)\nbruit (non)\n")
+        let shown = ServicesPrefs.entries(status: status, discovered: [], shortcuts: names).first { $0.key == key }
+        XCTAssertEqual(shown?.title, "Compresser (les) fichiers")
+        XCTAssertEqual(shown?.contextMenu, false, "l'état vient de presentation_modes")
+        XCTAssertEqual(ServicesPrefs.entries(status: status, discovered: []).first { $0.key == key }?.named, true)
+        XCTAssertEqual(ServicesPrefs.entries(status: status, discovered: [], shortcuts: [:]).first { $0.key == key }?.named, false)
+        let after = ServicesPrefs.setting(status, key: key, context: true, menu: nil)
+        let modes = after[key]?["presentation_modes"] as? [String: Bool]
+        XCTAssertEqual(modes, ["ContextMenu": true, "FinderPreview": true, "ServicesMenu": true, "TouchBar": false])
+        XCTAssertEqual(after["a - T - m"]?["autre"] as? String, "gardé")
+        let restored = ServicesPrefs.encode(status).flatMap(ServicesPrefs.decode)
+        XCTAssertEqual(restored.map { $0 as NSDictionary }, status as NSDictionary)
+        let upgraded = ServicesPrefs.upgrading([key: [:], "a - T - m": ["enabled_context_menu": false]], onto: status)
+        XCTAssertEqual((upgraded[key]?["presentation_modes"] as? [String: Bool])?["ContextMenu"], false)
+        XCTAssertEqual(upgraded["a - T - m"]?["enabled_context_menu"] as? Bool, false)
+    }
+
     func testCacheGuardOnlyKnownPaths() {
         let dir = "/var/folders/ab/xyz/C/"
         XCTAssertTrue(SystemCaches.isSafe(dir + "com.apple.iconservices", cacheDir: dir))

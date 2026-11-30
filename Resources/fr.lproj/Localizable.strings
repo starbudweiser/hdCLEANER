@@ -14,7 +14,6 @@
 "about.menu" = "À propos de hdCLEANER";
 "about.version" = "Version %@ (%@)";
 "about.collection" = "Fait partie du DESKTOP MAC TOOLKIT";
-"about.support" = "Soutenir le projet";
 "about.tagline" = "Retrouve ce qui encombre votre disque et le libère, sans toucher à vos fichiers sans votre accord.";
 "about.authors" = "Starbudweiser & Claude Code (Anthropic)";
 "about.license" = "Licence MIT. © 2026 Starbudweiser.";
@@ -512,7 +511,10 @@
 "fix.ext.removed" = "Extension retirée : %@";
 "fix.ext.enableAll" = "Tout réactiver";
 "fix.ext.summary" = "Les interrupteurs agissent tout de suite et se défont d'un clic. Seuls les retraits demandent un clic de confirmation.";
+"about.support" = "Soutenir le projet";
 "fix.services.help" = "Entrées du menu Services et du clic droit. Le réglage d'origine est conservé : « Rétablir » remet l'état d'avant.";
+"fix.services.shortcut" = "Raccourci de l'app Raccourcis";
+"fix.services.shortcutUnknown" = "Raccourci introuvable (supprimé ?)";
 "fix.services.title" = "Services du menu contextuel";
 "fix.services.count" = "%ld · %ld masqués";
 "fix.services.summary" = "Le Finder est relancé pour appliquer le changement.";

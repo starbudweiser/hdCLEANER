@@ -46,7 +46,9 @@ final class SystemFixesModel: ObservableObject {
 
     private let home: URL
     private var relaunchTask: Task<Void, Never>?
-    private static let originalServicesKey = "fixServicesOriginal"
+    private static let originalServicesKey = "fixServicesOriginalFull"
+    private static let legacyServicesKey = "fixServicesOriginal"
+    private var shortcutNames: [String: String]?
     private static let undoKey = "fixLSUndo"
 
     init(home: URL) {
@@ -78,7 +80,9 @@ final class SystemFixesModel: ObservableObject {
         func ext(_ id: String, _ name: String, _ path: String, _ kind: ExtensionKind, _ el: Character) -> SystemExtension { SystemExtension(identifier: id, name: name, path: path, kind: kind, elected: el, parentPath: "") }
         extensions = [ext("com.apple.share.AirDrop", "AirDrop", "/System/Library/X.appex", .share, "+"), ext("com.apple.share.System", "Ajouter à la liste de lecture", "/System/Library/Y.appex", .share, "-"),
                       ext("m.slice.finder", "mSLICE Finder (dev)", "/Users/me/DerivedData/Ex.appex", .finder, " "), ext("com.dropbox.ext", "Dropbox", "/Users/me/Gone/D.appex", .finder, "+")]
-        services = [ServiceEntry(key: "com.apple.Terminal - New Terminal at Folder - n", title: "Ouvrir dans un nouveau terminal", owner: "com.apple.Terminal", contextMenu: true, servicesMenu: true),
+        services = [ServiceEntry(key: "(null) - 5806B372-F518-4BF9-9B4D-578EA0E75029 - runShortcutAsService", title: "Compresser les fichiers PDF", owner: "", contextMenu: true, servicesMenu: true, isShortcut: true),
+                    ServiceEntry(key: "(null) - 26D1DD37-8EA8-492E-8305-EFA7419EEF46 - runShortcutAsService", title: "26D1DD37-8EA8-492E-8305-EFA7419EEF46", owner: "", contextMenu: false, servicesMenu: false, isShortcut: true, named: false),
+                    ServiceEntry(key: "com.apple.Terminal - New Terminal at Folder - n", title: "Ouvrir dans un nouveau terminal", owner: "com.apple.Terminal", contextMenu: true, servicesMenu: true),
                     ServiceEntry(key: "(null) - Convertir en Hiragana - c", title: "Convertir en Hiragana", owner: "", contextMenu: false, servicesMenu: true)]
         func app(_ n: String, _ st: FileAssociations.Strength, def: Bool = false, sys: Bool = false, dev: Bool = false, n2: Int) -> FileAssociations.AppEntry {
             FileAssociations.AppEntry(path: "/Applications/\(n).app", name: n, bundleID: "x." + n, strength: st, isDefault: def, isSystem: sys, isDevBuild: dev, typeCount: n2, role: "Viewer")
@@ -299,10 +303,24 @@ final class SystemFixesModel: ObservableObject {
     func loadServices() {
         let discovered = ServicesPrefs.discoverKeys(in: ["/System/Library/Services", "/Library/Services", home.path + "/Library/Services", "/Applications/Utilities"])
         let status = ServicesPrefs.readStatus()
-        if UserDefaults.standard.data(forKey: Self.originalServicesKey) == nil, let data = try? JSONEncoder().encode(status) {
-            UserDefaults.standard.set(data, forKey: Self.originalServicesKey) // réglage d'origine, pris une seule fois
+        saveOriginalServices(status)
+        services = ServicesPrefs.entries(status: status, discovered: discovered, shortcuts: shortcutNames)
+        guard services.contains(where: { $0.isShortcut && (shortcutNames == nil || !$0.named) }) else { return }
+        Task {
+            let names = ServicesPrefs.shortcutNames(await capture("/usr/bin/shortcuts", ["list", "--show-identifiers"]))
+            guard !names.isEmpty, names != shortcutNames else { return } // liste vide : commande en échec, rien à conclure
+            shortcutNames = names
+            services = ServicesPrefs.entries(status: ServicesPrefs.readStatus(), discovered: discovered, shortcuts: names)
         }
-        services = ServicesPrefs.entries(status: status, discovered: discovered)
+    }
+
+    /// Réglage d'origine, pris une seule fois.
+    private func saveOriginalServices(_ status: ServicesPrefs.Status) {
+        let defaults = UserDefaults.standard
+        guard defaults.data(forKey: Self.originalServicesKey) == nil else { return }
+        let legacy = defaults.data(forKey: Self.legacyServicesKey).flatMap { try? JSONDecoder().decode([String: [String: Bool]].self, from: $0) }
+        let original = legacy.map { ServicesPrefs.upgrading($0, onto: status) } ?? status
+        if let data = ServicesPrefs.encode(original) { defaults.set(data, forKey: Self.originalServicesKey) }
     }
 
     func setService(_ entry: ServiceEntry, contextMenu: Bool) {
@@ -313,7 +331,7 @@ final class SystemFixesModel: ObservableObject {
     }
 
     func restoreServices() {
-        guard let data = UserDefaults.standard.data(forKey: Self.originalServicesKey), let original = try? JSONDecoder().decode([String: [String: Bool]].self, from: data) else { return }
+        guard let data = UserDefaults.standard.data(forKey: Self.originalServicesKey), let original = ServicesPrefs.decode(data) else { return }
         ServicesPrefs.writeStatus(original)
         loadServices()
         scheduleFinderRelaunch()

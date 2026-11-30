@@ -283,8 +283,13 @@ public struct ServiceEntry: Identifiable, Hashable, Sendable {
     public let owner: String
     public var contextMenu: Bool
     public var servicesMenu: Bool
-    public init(key: String, title: String, owner: String, contextMenu: Bool, servicesMenu: Bool) {
+    /// Raccourci de l'app Raccourcis : macOS n'enregistre ici que son identifiant.
+    public let isShortcut: Bool
+    /// Faux pour un raccourci dont le nom est introuvable (supprimé, par exemple).
+    public let named: Bool
+    public init(key: String, title: String, owner: String, contextMenu: Bool, servicesMenu: Bool, isShortcut: Bool = false, named: Bool = true) {
         self.key = key; self.title = title; self.owner = owner; self.contextMenu = contextMenu; self.servicesMenu = servicesMenu
+        self.isShortcut = isShortcut; self.named = named
     }
 }
 
@@ -301,13 +306,42 @@ public enum ServicesPrefs {
         return (parts[0], parts[1])
     }
 
-    /// Fusionne l'état enregistré et les services trouvés dans les dossiers Services.
-    public static func entries(status: [String: [String: Bool]], discovered: [String]) -> [ServiceEntry] {
-        var keys = Set(status.keys); keys.formUnion(discovered)
-        return keys.sorted { split(key: $0).title.localizedCaseInsensitiveCompare(split(key: $1).title) == .orderedAscending }.map { key in
-            let st = status[key] ?? [:], s = split(key: key)
-            return ServiceEntry(key: key, title: s.title, owner: s.owner == "(null)" ? "" : s.owner, contextMenu: st[contextKey] ?? true, servicesMenu: st[menuKey] ?? true)
+    /// Réglages d'un service tels que macOS les écrit : deux anciens booléens et le dictionnaire `presentation_modes`
+    /// (clic droit, menu Services, aperçu du Finder, Touch Bar). Tout est conservé à l'écriture.
+    public typealias Status = [String: [String: Any]]
+    public static let modesKey = "presentation_modes"
+    static let contextMode = "ContextMenu", menuMode = "ServicesMenu", shortcutMessage = "runShortcutAsService"
+
+    /// `presentation_modes` d'abord (macOS récent), l'ancien booléen ensuite ; sans réglage, le service est affiché.
+    public static func isEnabled(_ entry: [String: Any], mode: String, legacy: String) -> Bool {
+        (entry[modesKey] as? [String: Any])?[mode] as? Bool ?? entry[legacy] as? Bool ?? true
+    }
+
+    /// Sortie de `shortcuts list --show-identifiers` : « Nom (identifiant) » → [identifiant: nom].
+    public static func shortcutNames(_ text: String) -> [String: String] {
+        var names: [String: String] = [:]
+        for line in text.split(separator: "\n") {
+            guard line.hasSuffix(")"), let open = line.range(of: " (", options: .backwards) else { continue }
+            let id = String(line[open.upperBound...].dropLast())
+            if UUID(uuidString: id) != nil { names[id.uppercased()] = String(line[..<open.lowerBound]) }
         }
+        return names
+    }
+
+    /// Fusionne l'état enregistré et les services trouvés dans les dossiers Services.
+    /// `shortcuts` à nil : les noms ne sont pas encore lus, aucun raccourci n'est déclaré introuvable.
+    public static func entries(status: Status, discovered: [String], shortcuts: [String: String]? = nil) -> [ServiceEntry] {
+        var keys = Set(status.keys); keys.formUnion(discovered)
+        return keys.map { key -> ServiceEntry in
+            let st = status[key] ?? [:], s = split(key: key)
+            let isShortcut = key.hasSuffix(" - " + shortcutMessage)
+            let name = isShortcut ? shortcuts?[s.title.uppercased()] : nil
+            return ServiceEntry(key: key, title: name ?? s.title, owner: s.owner == "(null)" ? "" : s.owner,
+                                contextMenu: isEnabled(st, mode: contextMode, legacy: contextKey),
+                                servicesMenu: isEnabled(st, mode: menuMode, legacy: menuKey),
+                                isShortcut: isShortcut, named: !isShortcut || shortcuts == nil || name != nil)
+        }
+        .sorted { ($0.title.localizedLowercase, $0.key) < ($1.title.localizedLowercase, $1.key) }
     }
 
     /// Clés construites d'après les `NSServices` des paquets (.service, .workflow).
@@ -329,25 +363,37 @@ public enum ServicesPrefs {
         return keys
     }
 
-    public static func readStatus() -> [String: [String: Bool]] {
+    public static func readStatus() -> Status {
         guard let raw = CFPreferencesCopyAppValue(statusKey as CFString, domain as CFString) as? [String: Any] else { return [:] }
-        return raw.compactMapValues { ($0 as? [String: Any])?.compactMapValues { $0 as? Bool } }
+        return raw.compactMapValues { $0 as? [String: Any] }
     }
 
     /// Enregistre l'état complet ; `original` sert à « Rétablir ».
-    public static func writeStatus(_ status: [String: [String: Bool]]) {
+    public static func writeStatus(_ status: Status) {
         CFPreferencesSetAppValue(statusKey as CFString, status as CFDictionary, domain as CFString)
         CFPreferencesAppSynchronize(domain as CFString)
     }
 
-    public static func setting(_ status: [String: [String: Bool]], key: String, context: Bool?, menu: Bool?) -> [String: [String: Bool]] {
+    /// Change un affichage sans toucher aux autres réglages du service.
+    public static func setting(_ status: Status, key: String, context: Bool?, menu: Bool?) -> Status {
         var s = status
         var e = s[key] ?? [:]
-        if let context { e[contextKey] = context }
-        if let menu { e[menuKey] = menu }
+        var modes = e[modesKey] as? [String: Any] ?? [:]
+        if let context { e[contextKey] = context; modes[contextMode] = context }
+        if let menu { e[menuKey] = menu; modes[menuMode] = menu }
+        if !modes.isEmpty { e[modesKey] = modes }
         s[key] = e
         return s
     }
+
+    /// Sauvegarde d'origine à partir de celle des versions 1.7.5 et antérieures, qui ne gardait que les deux booléens.
+    public static func upgrading(_ legacy: [String: [String: Bool]], onto current: Status) -> Status {
+        legacy.reduce(current) { setting($0, key: $1.key, context: $1.value[contextKey], menu: $1.value[menuKey]) }
+    }
+
+    /// La sauvegarde est un plist, pour garder la structure complète.
+    public static func encode(_ status: Status) -> Data? { try? PropertyListSerialization.data(fromPropertyList: status, format: .binary, options: 0) }
+    public static func decode(_ data: Data) -> Status? { (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? Status }
 }
 
 // MARK: - Caches (Quick Look, icônes) et relance

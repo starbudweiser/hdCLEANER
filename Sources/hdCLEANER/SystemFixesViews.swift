@@ -473,7 +473,7 @@ private struct ServicesPane: View {
                 VStack(spacing: 0) {
                     PanelHeader(title: L("fix.services.title"), trailing: L("fix.services.count", model.services.count, model.services.filter { !$0.contextMenu }.count))
                     ForEach(model.services) { s in
-                        FixRow(title: s.title, detail: s.owner.isEmpty ? nil : s.owner, lead: Color.clear.frame(width: 0, height: 0),
+                        FixRow(title: s.title, detail: s.isShortcut ? L(s.named ? "fix.services.shortcut" : "fix.services.shortcutUnknown") : (s.owner.isEmpty ? nil : s.owner), lead: Color.clear.frame(width: 0, height: 0),
                                trail: Toggle("", isOn: Binding(get: { s.contextMenu }, set: { model.setService(s, contextMenu: $0) })).labelsHidden())
                     }
                 }

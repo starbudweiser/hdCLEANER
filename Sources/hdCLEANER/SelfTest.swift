@@ -97,6 +97,14 @@ enum SelfTest {
     }
 
     /// Lecture seule : diagnostic réel de la base Launch Services, des extensions et des services (rien n'est modifié).
+    private static func shell(_ tool: String, _ args: [String]) -> String {
+        let p = Process(), pipe = Pipe()
+        p.executableURL = URL(fileURLWithPath: tool); p.arguments = args; p.standardOutput = pipe
+        guard (try? p.run()) != nil else { return "" }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
+        return String(decoding: data, as: UTF8.self)
+    }
+
     private static func fixes() {
         let p = Process(), pipe = Pipe()
         p.executableURL = URL(fileURLWithPath: SystemTools.lsregister); p.arguments = ["-dump"]; p.standardOutput = pipe
@@ -115,6 +123,10 @@ enum SelfTest {
         Swift.print("extensions :", ext.count, Dictionary(grouping: ext, by: \.kind).mapValues(\.count), "| absentes :", ext.filter(\.fileMissing).count, "| dev :", ext.filter(\.isDevelopmentCopy).count)
         let services = ServicesPrefs.entries(status: ServicesPrefs.readStatus(), discovered: ServicesPrefs.discoverKeys(in: ["/System/Library/Services", "/Library/Services", NSHomeDirectory() + "/Library/Services"]))
         Swift.print("services :", services.count, "| masqués :", services.filter { !$0.contextMenu }.count)
+        let names = ServicesPrefs.shortcutNames(shell("/usr/bin/shortcuts", ["list", "--show-identifiers"]))
+        for e in ServicesPrefs.entries(status: ServicesPrefs.readStatus(), discovered: [], shortcuts: names) where e.isShortcut {
+            Swift.print("  raccourci", e.contextMenu ? "affiché" : "masqué", e.title, e.named ? "" : "[introuvable]")
+        }
         if let t = UTType(filenameExtension: "pdf") {
             let apps = NSWorkspace.shared.urlsForApplications(toOpen: t).map(\.path)
             let a = FileAssociations.analyze(ext: "pdf", appPaths: apps, defaultPath: NSWorkspace.shared.urlForApplication(toOpen: t)?.path)

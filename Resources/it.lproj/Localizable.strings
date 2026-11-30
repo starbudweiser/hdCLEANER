@@ -14,7 +14,6 @@
 "about.menu" = "Informazioni su hdCLEANER";
 "about.version" = "Versione %@ (%@)";
 "about.collection" = "Fa parte del DESKTOP MAC TOOLKIT";
-"about.support" = "Sostieni il progetto";
 "about.tagline" = "Trova ciò che ingombra il disco e lo libera, senza toccare i tuoi file senza il tuo consenso.";
 "about.authors" = "Starbudweiser & Claude Code (Anthropic)";
 "about.license" = "Licenza MIT. © 2026 Starbudweiser.";
@@ -512,7 +511,10 @@
 "fix.ext.removed" = "Estensione rimossa: %@";
 "fix.ext.enableAll" = "Riattiva tutto";
 "fix.ext.summary" = "Gli interruttori agiscono subito e si annullano con un clic. Solo le rimozioni richiedono un clic esplicito.";
+"about.support" = "Sostieni il progetto";
 "fix.services.help" = "Voci del menu Servizi e del clic destro. L'impostazione originale è conservata: «Ripristina» la rimette.";
+"fix.services.shortcut" = "Comando rapido dell'app Comandi Rapidi";
+"fix.services.shortcutUnknown" = "Comando rapido non trovato (eliminato?)";
 "fix.services.title" = "Servizi del menu contestuale";
 "fix.services.count" = "%ld · %ld nascosti";
 "fix.services.summary" = "Il Finder viene riavviato per applicare la modifica.";
