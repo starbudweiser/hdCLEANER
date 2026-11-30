@@ -90,7 +90,7 @@ public enum PathGuard {
 public enum Cleaner {
     /// `runAdmin` exécute le script avec le mot de passe administrateur et dit si la demande a abouti.
     public static func clean(_ items: [JunkItem], home: URL, systemRoot: URL = URL(fileURLWithPath: "/"), cancel: CancelFlag = CancelFlag(),
-                             toTrash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) },
+                             toTrash: (URL) throws -> Void = FontRelease.trash,
                              runAdmin: (String) -> Bool = { _ in false },
                              unloadAgent: (String) -> Void = { _ in },
                              progress: (Double) -> Void = { _ in }) -> CleanReport {
@@ -109,6 +109,7 @@ public enum Cleaner {
                 if item.path.hasPrefix(home.standardizedFileURL.path + "/Library/LaunchAgents/"), item.path.hasSuffix(".plist") { unloadAgent(item.path) }
                 do {
                     if item.disposal == .delete {
+                        FontRelease.prepareRemoval(item.url)
                         try FileManager.default.removeItem(at: item.url)
                         report.freed += item.size
                     } else {

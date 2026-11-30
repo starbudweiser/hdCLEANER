@@ -126,7 +126,7 @@ public enum DuplicateFinder {
 public enum DuplicateCleaner {
     /// Met à la Corbeille les exemplaires choisis, sans jamais vider un groupe : l'exemplaire gardé doit exister encore avec la même taille.
     public static func clean(_ selection: Set<String>, groups: [DuplicateGroup], home: URL, cancel: CancelFlag = CancelFlag(),
-                             toTrash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) },
+                             toTrash: (URL) throws -> Void = FontRelease.trash,
                              progress: (Double) -> Void = { _ in }) -> CleanReport {
         var report = CleanReport()
         var todo: [(path: String, size: Int64)] = []

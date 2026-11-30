@@ -93,6 +93,7 @@ public enum Organizer {
             do {
                 try fm.createDirectory(atPath: folder, withIntermediateDirectories: true)
                 let target = freeName(move.destination)
+                FontRelease.prepareRemoval(URL(fileURLWithPath: move.source))
                 try fm.moveItem(atPath: move.source, toPath: target)
                 done.append(OrganizerMove(source: move.source, destination: target, kind: move.kind, size: move.size))
             } catch {

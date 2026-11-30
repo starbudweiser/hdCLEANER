@@ -28,7 +28,7 @@ extension PathGuard {
 /// Mise à la Corbeille de fichiers choisis par l'utilisateur (doublons, carte du disque), derrière `PathGuard.isSafeUserFile`.
 public enum FileTrasher {
     public static func trash(_ files: [(path: String, size: Int64)], home: URL, cancel: CancelFlag = CancelFlag(),
-                             toTrash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) },
+                             toTrash: (URL) throws -> Void = FontRelease.trash,
                              progress: (Double) -> Void = { _ in }) -> CleanReport {
         var report = CleanReport()
         for (index, file) in files.enumerated() {
