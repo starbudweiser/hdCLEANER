@@ -20,6 +20,7 @@ enum SelfTest {
         case "maint": maint(path)
         case "exclude": exclude(URL(fileURLWithPath: path))
         case "fixes": fixes()
+        case "box": uninstallBox(URL(fileURLWithPath: path))
         case "render": render(to: URL(fileURLWithPath: path))
         case "security": security(URL(fileURLWithPath: path))
         case "securitywatch": securityWatch(URL(fileURLWithPath: path))
@@ -103,6 +104,46 @@ enum SelfTest {
         guard (try? p.run()) != nil else { return "" }
         let data = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
         return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Parcours réel de la boîte de désinstallation sur une fausse appli d'un faux dossier personnel ; capture la vraie fenêtre.
+    private static func uninstallBox(_ home: URL) {
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+        setenv("HDCLEANER_QUIET", "1", 1)
+        Socle.apply(.dark)
+        Socle.brand("hdCLEANER", color: Brand.color)
+        let fm = FileManager.default
+        let app = home.appendingPathComponent("Applications/hdBoxDemo.app")
+        let cache = home.appendingPathComponent("Library/Caches/test.hd.boxdemo")
+        try? fm.createDirectory(at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+        try? fm.createDirectory(at: cache, withIntermediateDirectories: true)
+        try? (["CFBundleIdentifier": "test.hd.boxdemo", "CFBundleName": "hdBoxDemo"] as NSDictionary).write(to: app.appendingPathComponent("Contents/Info.plist"))
+        try? Data(count: 40_000).write(to: cache.appendingPathComponent("data.bin"))
+        let model = AppModel(home: home)
+        UninstallBox.show(model: model)
+        guard let (window, box) = UninstallBox.testing else { Swift.print("pas de fenêtre"); return }
+        func pause(_ seconds: Double = 0.8) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+        func shot(_ name: String) {
+            pause()
+            guard let frame = window.contentView?.superview, let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
+            frame.cacheDisplay(in: frame.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: home.appendingPathComponent("window-\(name).png"))
+            Swift.print(name, "fenêtre", Int(window.frame.width), "x", Int(window.frame.height))
+        }
+        shot("drop")
+        box.take([home.appendingPathComponent("rien.txt")]); shot("rejected")
+        box.take([app])
+        var end = Date().addingTimeInterval(20)
+        while box.step != .review && Date() < end { pause(0.2) }
+        Swift.print("fichiers trouvés :", box.items.map(\.path))
+        shot("review")
+        box.askConfirmation(); shot("confirm")
+        box.uninstall()
+        end = Date().addingTimeInterval(20)
+        while box.step == .working && Date() < end { pause(0.2) }
+        shot("done")
+        Swift.print("résultat :", box.step, "| appli présente :", fm.fileExists(atPath: app.path), "| cache présent :", fm.fileExists(atPath: cache.path))
     }
 
     private static func fixes() {
@@ -351,6 +392,21 @@ enum SelfTest {
         save(DiskMark(on: false, animated: false), size: NSSize(width: 108, height: 108), to: dir.appendingPathComponent("diskmark-start.png"))
         _ = startConfig
         // Outils : entretien, permissions (plan rempli), fichiers invisibles (analyse du faux dossier)
+        let box = UninstallBoxModel(model: model)
+        let demo = AppEntry(name: "mSLICE", bundleID: "fr.stephan.mslice", path: "/Applications/mSLICE.app", size: 148_200_000)
+        let found = [JunkItem(path: demo.path, size: 148_200_000, category: .leftovers),
+                     JunkItem(path: home.path + "/Library/Application Support/mSLICE", size: 36_400_000, category: .leftovers),
+                     JunkItem(path: home.path + "/Library/Caches/fr.stephan.mslice", size: 12_100_000, category: .leftovers),
+                     JunkItem(path: home.path + "/Library/Preferences/fr.stephan.mslice.plist", size: 8_000, category: .leftovers),
+                     JunkItem(path: "/Library/LaunchAgents/fr.stephan.mslice.agent.plist", size: 4_000, category: .leftovers, admin: true),
+                     JunkItem(path: home.path + "/Library/Logs/mSLICE", size: 2_000, category: .leftovers)]
+        let states: [(String, UninstallBoxModel.Step, Bool, Bool)] = [("drop", .drop, false, false), ("rejected", .drop, true, false), ("review", .review, false, false),
+            ("running", .review, false, true), ("confirm", .confirm, false, false), ("working", .working, false, false), ("done", .done(removed: true, message: L("box.trashed", "196,7 Mo")), false, false)]
+        for (name, step, rejected, running) in states {
+            box.seed(step, app: step == .drop ? nil : demo, items: found, rejected: rejected, running: running)
+            let height: CGFloat = step == .review ? (running ? 420 : 396) : (step == .confirm ? 230 : (step == .working ? 130 : 262))
+            save(UninstallBoxView(box: box, close: {}).environmentObject(model), size: NSSize(width: 420, height: height), to: dir.appendingPathComponent("box-\(name).png"))
+        }
         model.fixes.seedDemo()
         model.mode = .fixes
         for tab in FixTab.allCases {

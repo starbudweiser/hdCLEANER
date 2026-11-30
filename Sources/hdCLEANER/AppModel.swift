@@ -322,6 +322,24 @@ extension AppModel {
             refreshDisk()
         }
     }
+
+    /// Désinstallation lancée depuis la boîte du menu de la barre : mêmes protections, sans toucher à la sélection de la fenêtre.
+    /// Nil si un autre travail est en cours.
+    func uninstall(_ app: AppEntry, items: [JunkItem]) async -> CleanReport? {
+        guard !busy, !items.isEmpty else { return nil }
+        phase = .cleaning(0)
+        let home = home
+        let done = await Task.detached(priority: .userInitiated) {
+            Cleaner.clean(items, home: home, runAdmin: AdminRunner.run, unloadAgent: LaunchItems.bootoutUserAgent)
+        }.value
+        phase = .idle
+        if !FileManager.default.fileExists(atPath: app.path) {
+            apps.removeAll { $0.path == app.path }
+            if selectedApp?.path == app.path { selectedApp = nil; related = [] }
+        }
+        refreshDisk()
+        return done
+    }
 }
 
 extension ScanContext {

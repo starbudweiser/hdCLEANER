@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette — Désinstaller</title>
+<style>
+:root{--bg:#131316;--sunken:#0c0c0e;--surface:#1c1c1f;--raised:#232327;--control:#2c2c31;--border:#303035;--sub:#26262a;--bctl:#7a7a82;--strong:#fff;--text:#f5f5f7;--muted:#98989f;--accent:#0a84ff;--fill:#0369a1;--action:#fbbf24;--ok:#30d158;--warn:#ff9f0a;--menu:#2c2c31;--menuLine:#48484f}
+:root[data-theme=light]{--bg:#f2f2f2;--sunken:#ebebeb;--surface:#fff;--raised:#fafafa;--control:#e6e6e6;--border:#d4d4d4;--sub:#e5e5e5;--bctl:#8a8a8a;--strong:#111;--text:#222;--muted:#555;--accent:#0284c7;--ok:#15803d;--warn:#b45309;--menu:#f5f5f7;--menuLine:#d4d4d4}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:var(--text);font:12px/1.35 -apple-system,"SF Pro Text",sans-serif;padding:14px}
+:root[data-theme=light] body{background:#c9c9c9}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:14px;color:#aaa}
+.bar button{background:#2c2c31;color:#f5f5f7;border:0;border-radius:4px;height:26px;padding:0 12px;cursor:pointer;font:inherit}
+.bar button.on{background:#fbbf24;color:#1a1a1a}.bar .gap{flex:1}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.menu{width:290px;background:var(--menu);border:1px solid var(--menuLine);border-radius:10px;padding:5px;font-size:13px;color:var(--strong)}
+.menu div{padding:4px 12px;border-radius:5px;white-space:nowrap}.menu hr{border:0;border-top:1px solid var(--menuLine);margin:5px 12px}
+.menu .dim{color:var(--muted)}.menu .new{background:#0a84ff;color:#fff}
+.win{width:420px;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.title{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;background:var(--raised);border-bottom:1px solid var(--border);font-weight:700;font-size:12px;color:var(--strong)}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--control)}.dots i:first-child{background:#ff5f57}
+.title span{flex:1;text-align:center;margin-right:52px}
+.content{padding:12px;display:flex;flex-direction:column;gap:12px}
+.drop{height:190px;border:2px dashed var(--bctl);border-radius:4px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 24px}
+.drop.over{border-color:var(--accent);background:var(--control)}
+.drop b{font-size:14px;letter-spacing:.025em;color:var(--strong)}.drop p{font-size:11px;color:var(--muted)}
+.glyph{width:48px;height:48px;border-radius:11px;border:2px dashed var(--bctl);display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.app{display:flex;align-items:center;gap:12px}
+.ic{width:44px;height:44px;border-radius:10px;background:#a78bfa;flex:none}
+.app b{display:block;font-size:14px;color:var(--strong)}.app span{font-size:11px;color:var(--muted)}
+.note{font-size:11px;color:var(--muted)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.list{max-height:196px;overflow:auto}
+.row{display:flex;align-items:center;gap:8px;min-height:36px;padding:3px 12px 3px 6px;border-bottom:1px solid var(--sub)}
+.row .n{flex:1;min-width:0}.row .n div,.row .n em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .n em{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+.row .m{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cb{width:16px;height:16px;border-radius:2px;background:var(--fill);margin:0 6px;flex:none;display:grid;place-items:center;color:#fff;font:700 11px/1 -apple-system}
+.foot{display:flex;align-items:center;gap:8px}.foot .t{flex:1;font-weight:500}
+.btn{height:36px;padding:0 16px;border:0;border-radius:4px;background:var(--control);color:var(--strong);font:500 12px -apple-system,sans-serif;white-space:nowrap}
+.btn.action{background:var(--action);color:#1a1a1a;font:700 14px -apple-system,sans-serif}.btn:disabled{opacity:.4}
+.progress{height:4px;background:var(--control)}.progress i{display:block;height:4px;width:55%;background:var(--accent)}
+.confirm{padding:16px;display:flex;flex-direction:column;gap:10px}.confirm h2{font-size:16px;letter-spacing:.025em;color:var(--strong)}
+</style></head><body>
+<div class="bar"><span>Maquette · menu de la barre › « Désinstaller une application… »</span><span class="gap"></span><span id="states"></span><span style="width:12px"></span>
+<button id="tdark" class="on" onclick="th('dark')">Sombre</button><button id="tlight" onclick="th('light')">Clair</button></div>
+<div class="stage">
+<div class="menu"><div class="dim">Macintosh HD : 169,29 Go disponibles</div><hr><div>Ouvrir hdCLEANER</div><div class="new">Désinstaller une application…</div><hr><div>⚙︎&nbsp; Réglages…</div><div>À propos de hdCLEANER</div><div>Rechercher les mises à jour…</div><div>Quitter hdCLEANER</div></div>
+<div class="win"><div class="title"><div class="dots"><i></i><i></i><i></i></div><span>Désinstaller une application</span></div><div class="content" id="body"></div></div>
+</div>
+<script>
+const drop = (over, extra='') => `<div class="drop ${over?'over':''}"><div class="glyph">↓</div><b>${over?'Relâchez pour analyser':'Déposez ici l’icône d’une application'}</b><p>Depuis le Finder, le Dock ou le Bureau. Rien n’est supprimé avant votre confirmation.</p></div>${extra}`;
+const app = '<div class="app"><div class="ic"></div><div><b>mSLICE</b><span>/Applications/mSLICE.app · 148,2 Mo</span></div></div>';
+const row = (t,p,s) => `<div class="row"><span class="cb">✓</span><div class="n"><div>${t}</div><em>${p}</em></div><span class="m">${s}</span></div>`;
+const list = `<div class="panel list">${row('mSLICE.app','/Applications/mSLICE.app','148,2 Mo')}${row('Application Support','~/Library/Application Support/mSLICE','36,4 Mo')}${row('Caches','~/Library/Caches/fr.stephan.mslice','12,1 Mo')}${row('Préférences','~/Library/Preferences/fr.stephan.mslice.plist','8 Ko')}${row('Agent de lancement','/Library/LaunchAgents/fr.stephan.mslice.agent.plist','4 Ko')}</div>`;
+const foot = (t,b,c='') => `<div class="foot"><span class="t ${c}">${t}</span>${b}</div>`;
+const review = running => `${app}<div class="note">L’appli et les fichiers cochés iront à la Corbeille ; ses services système, arrêtés d’abord, seront supprimés avec le mot de passe administrateur.</div>${list}${running?'<div class="warn">Fermez d’abord cette appli.</div>':''}${foot('Gain : 196,7 Mo',`<button class="btn">Annuler</button><button class="btn action" ${running?'disabled':''}>Désinstaller</button>`)}`;
+const states = [
+ ['Boîte vide', drop(false, foot('', '<button class="btn">Choisir une appli…</button>'))],
+ ['Survol', drop(true, foot('', '<button class="btn">Choisir une appli…</button>'))],
+ ['Refusé', drop(false, foot('Fichier ignoré : ce n’est pas une appli désinstallable.', '<button class="btn">Choisir une appli…</button>', 'warn'))],
+ ['Analyse', review(false)],
+ ['Appli ouverte', review(true)],
+ ['Confirmation', `<div class="panel confirm"><h2>Désinstaller mSLICE ?</h2><div>196,7 Mo iront à la Corbeille.</div><div>4 Ko seront supprimés avec votre mot de passe administrateur.</div><div class="foot" style="justify-content:flex-end"><button class="btn">Annuler</button><button class="btn action">Désinstaller</button></div></div>`],
+ ['En cours', `${app}<div>Désinstallation en cours…</div><div class="progress"><i></i></div>`],
+ ['Terminé', `<div class="drop"><div class="glyph ok">✓</div><b>mSLICE est désinstallée</b><p>196,7 Mo déplacés à la Corbeille.</p></div>${foot('', '<button class="btn">Fermer</button><button class="btn action">Désinstaller une autre appli</button>')}`]
+];
+const bar = document.getElementById('states');
+states.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.style.marginRight='6px';b.onclick=()=>go(i);bar.appendChild(b)});
+function go(i){document.getElementById('body').innerHTML=states[i][1];[...bar.children].forEach((b,j)=>b.classList.toggle('on',i===j))}
+function th(t){document.documentElement.dataset.theme=t;tdark.classList.toggle('on',t==='dark');tlight.classList.toggle('on',t==='light')}
+go(0);
+</script>
+</body></html>

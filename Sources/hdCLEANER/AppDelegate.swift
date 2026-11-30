@@ -199,6 +199,9 @@ final class MonitorStatus: NSObject {
             let entry = NSMenuItem(title: L("menu.open"), action: #selector(openWindow), keyEquivalent: "")
             entry.target = self
             menu.addItem(entry)
+            let removal = NSMenuItem(title: L("menu.uninstall"), action: #selector(openUninstall), keyEquivalent: "")
+            removal.target = self
+            menu.addItem(removal)
             menu.addItem(.separator())
             let prefs = NSMenuItem(title: L("menu.settings"), action: #selector(openSettings), keyEquivalent: "")
             prefs.target = self
@@ -270,6 +273,7 @@ final class MonitorStatus: NSObject {
     }
 
     @objc private func openWindow() { open() }
+    @objc private func openUninstall() { UninstallBox.show(model: model) }
     @objc private func openAbout() { About.show() }
     @objc private func checkUpdates() { model.updater.checkNow() }
     @objc private func openSettings() { SettingsWindow.show(model: model) }
