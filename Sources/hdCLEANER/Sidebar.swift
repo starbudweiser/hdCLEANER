@@ -54,7 +54,6 @@ struct SidebarView: View {
     var body: some View {
         Panel {
             VStack(alignment: .leading, spacing: 0) {
-                Text(branded: "hdCLEANER").socle(Socle.T.heading).padding(.horizontal, Socle.M.space2).padding(.top, Socle.M.space2).padding(.bottom, Socle.M.space3)
                 ForEach(Array(Mode.groups.enumerated()), id: \.offset) { _, group in
                     if let key = group.title {
                         Text(L(key)).socle(Socle.T.caption).foregroundStyle(Socle.C.textSubtle)
@@ -138,20 +137,16 @@ struct SidebarView: View {
 }
 
 /// En-tête commun à tous les panneaux : titre, une phrase, et les actions à droite.
-struct PageHeader<Actions: View>: View {
+struct PageHeader: View {
     let title: String
     let subtitle: String
-    @ViewBuilder let actions: Actions
 
     var body: some View {
-        HStack(alignment: .top, spacing: Socle.M.space3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).socle(Socle.T.heading).foregroundStyle(Socle.C.textStrong)
-                Text(subtitle).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Socle.M.space3)
-            HStack(spacing: Socle.M.space2) { actions }.fixedSize()
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).socle(Socle.T.heading).foregroundStyle(Socle.C.textStrong)
+            Text(subtitle).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, minHeight: 40, alignment: .topLeading)
     }
 }
 
@@ -171,15 +166,10 @@ struct OverviewView: View {
     }
 
     private var found: Int64 { rows.reduce(0) { $0 + $1.1 } }
-    private var safeGain: Int64 { model.selectedItems.reduce(0) { $0 + $1.size } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Socle.M.space3) {
-            PageHeader(title: Mode.overview.title, subtitle: model.result == nil ? L("ov.notScanned") : L("ov.scanned")) {
-                Button(L("ov.scan")) { model.scan() }.buttonStyle(SocleButtonStyle(.secondary)).disabled(busy)
-                Button(L("ov.cleanSafe", SizeFormat.text(safeGain))) { model.mode = .clean; confirming = true }
-                    .buttonStyle(SocleButtonStyle(.action)).disabled(busy || model.selection.isEmpty)
-            }
+            PageHeader(title: Mode.overview.title, subtitle: model.result == nil ? L("ov.notScanned") : L("ov.scanned"))
             if case .scanning(let category, let part) = model.phase {
                 VStack(alignment: .leading, spacing: Socle.M.space1_5) {
                     Text(L("scan.running", category.title)).socle(Socle.T.label).foregroundStyle(Socle.C.text).lineLimit(1)

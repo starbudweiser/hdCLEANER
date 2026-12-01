@@ -36,37 +36,39 @@ struct MainView: View {
 
     var body: some View {
         ZStack {
-            HStack(spacing: Socle.M.space3) {
-                SidebarView().frame(width: 228)
-                VStack(alignment: .leading, spacing: Socle.M.space3) {
-                    if model.mode != .overview { header }
-                    switch model.mode {
-                    case .overview: OverviewView(confirming: $confirming)
-                    case .apps: AppsView()
-                    case .maintenance: MaintenanceView(model: model.maintenance)
-                    case .permissions: PermissionsView(model: model.permissions)
-                    case .invisibles: InvisiblesView(model: model.invisibles)
-                    case .duplicates: DuplicatesView(model: model.duplicates)
-                    case .map: DiskMapView(model: model.diskMap)
-                    case .timeline: TimelineView(model: model.timeline)
-                    case .security: SecurityView(model: model.security)
-                    case .fixes: SystemFixesView(model: model.fixes)
-                    case .organize: OrganizerView(model: model.organizer)
-                    case .clean:
-                        if model.result == nil {
-                            WelcomePanel()
-                        } else {
-                            HStack(spacing: Socle.M.space3) {
-                                CategoryPanel().frame(width: 330)
-                                ItemsPanel()
+            VStack(spacing: 0) {
+                TitleBand { bandActions }
+                HStack(spacing: Socle.M.space3) {
+                    SidebarView().frame(width: 228)
+                    VStack(alignment: .leading, spacing: Socle.M.space3) {
+                        if model.mode != .overview { header }
+                        switch model.mode {
+                        case .overview: OverviewView(confirming: $confirming)
+                        case .apps: AppsView()
+                        case .maintenance: MaintenanceView(model: model.maintenance)
+                        case .permissions: PermissionsView(model: model.permissions)
+                        case .invisibles: InvisiblesView(model: model.invisibles)
+                        case .duplicates: DuplicatesView(model: model.duplicates)
+                        case .map: DiskMapView(model: model.diskMap)
+                        case .timeline: TimelineView(model: model.timeline)
+                        case .security: SecurityView(model: model.security)
+                        case .fixes: SystemFixesView(model: model.fixes)
+                        case .organize: OrganizerView(model: model.organizer)
+                        case .clean:
+                            if model.result == nil {
+                                WelcomePanel()
+                            } else {
+                                HStack(spacing: Socle.M.space3) {
+                                    CategoryPanel().frame(width: 330)
+                                    ItemsPanel()
+                                }
                             }
                         }
+                        if model.mode == .clean || model.mode == .apps { FooterPanel(confirming: $confirming) }
                     }
-                    if model.mode == .clean || model.mode == .apps { FooterPanel(confirming: $confirming) }
                 }
-                .padding(.top, Socle.M.space1)
+                .padding(Socle.M.space3)
             }
-            .padding(Socle.M.space3)
             if confirming {
                 if model.mode == .apps {
                     ConfirmDialog(items: model.selectedRelated, title: L("confirm.uninstall", model.selectedApp?.name ?? ""), button: L("apps.uninstall"), shown: $confirming) { model.uninstall() }
@@ -77,15 +79,21 @@ struct MainView: View {
         }
         .frame(minWidth: 980, minHeight: 600)
         .background(Socle.C.bg)
+        .ignoresSafeArea(.container, edges: .top) // le bandeau passe sous les boutons de fenêtre
     }
 
-    @ViewBuilder private var header: some View {
-        PageHeader(title: model.mode.title, subtitle: model.mode.subtitle) {
-            if model.mode == .clean {
-                let idle: Bool = { if case .idle = model.phase { true } else { false } }()
-                Button(L(model.result == nil ? "scan.start" : "scan.again")) { model.scan() }
-                    .buttonStyle(SocleButtonStyle(.secondary)).disabled(!idle)
-            }
+    private var header: some View { PageHeader(title: model.mode.title, subtitle: model.mode.subtitle) }
+
+    /// Actions de la page affichée, dans le bandeau du haut.
+    @ViewBuilder private var bandActions: some View {
+        let busy: Bool = { if case .idle = model.phase { false } else { true } }()
+        let secondary = SocleButtonStyle(.secondary, height: WindowChrome.buttonHeight)
+        if model.mode == .overview {
+            Button(L("ov.scan")) { model.scan() }.buttonStyle(secondary).disabled(busy)
+            Button(L("ov.cleanSafe", SizeFormat.text(model.selectedItems.reduce(0) { $0 + $1.size }))) { model.mode = .clean; confirming = true }
+                .buttonStyle(SocleButtonStyle(.action, height: WindowChrome.buttonHeight)).disabled(busy || model.selection.isEmpty)
+        } else if model.mode == .clean {
+            Button(L(model.result == nil ? "scan.start" : "scan.again")) { model.scan() }.buttonStyle(secondary).disabled(busy)
         }
     }
 }

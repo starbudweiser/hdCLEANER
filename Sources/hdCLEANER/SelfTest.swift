@@ -22,6 +22,7 @@ enum SelfTest {
         case "fixes": fixes()
         case "box": uninstallBox(URL(fileURLWithPath: path))
         case "render": render(to: URL(fileURLWithPath: path))
+        case "chrome": chrome()
         case "security": security(URL(fileURLWithPath: path))
         case "securitywatch": securityWatch(URL(fileURLWithPath: path))
         case "tools": tools(to: URL(fileURLWithPath: path), only: i + 3 < args.count ? args[i + 3] : "")
@@ -358,6 +359,29 @@ enum SelfTest {
         store.add(snapshot: SpaceSnapshot(date: now.addingTimeInterval(-30 * 86_400), sizes: [h: 100 * GB, h + "/Library": 40 * GB, h + "/Library/Containers": 10 * GB, h + "/Movies": 30 * GB]))
         store.add(snapshot: SpaceSnapshot(date: now, sizes: [h: 160 * GB, h + "/Library": 80 * GB, h + "/Library/Containers": 48 * GB, h + "/Movies": 51 * GB]))
         store.save()
+    }
+
+    /// Haut de la fenêtre : qui reçoit un clic sur la ligne des boutons de fenêtre (le contenu ou la barre de titre) ?
+    private static func chrome() {
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+        Socle.brand("hdCLEANER", color: Brand.color)
+        let w = NSWindow(contentViewController: NSHostingController(rootView: MainView().environmentObject(AppModel(home: AppModel.defaultHome))))
+        w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        WindowChrome.apply(w)
+        w.setContentSize(NSSize(width: 1064, height: 905))
+        w.layoutIfNeeded()
+        WindowChrome.placeButtons(w)
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+        guard let frame = w.contentView?.superview else { return }
+        Swift.print("fenêtre", w.frame.size)
+        for (name, x, top) in [("fermer", 27.0, 26.0), ("nom", 130.0, 26.0), ("bandeau vide", 450.0, 26.0), ("Tout analyser", 710.0, 26.0), ("barre latérale", 130.0, 90.0)] {
+            let hit = frame.hitTest(NSPoint(x: x, y: w.frame.height - top))
+            Swift.print(name, "→", hit.map { String(describing: type(of: $0)) } ?? "rien")
+        }
+        for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            if let b = w.standardWindowButton(kind) { let r = b.convert(b.bounds, to: nil); Swift.print("bouton x", r.midX, "depuis le haut", w.frame.height - r.midY) }
+        }
     }
 
     private static func render(to dir: URL) {

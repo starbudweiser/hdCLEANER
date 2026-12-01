@@ -5,8 +5,44 @@ import ServiceManagement
 import SwiftUI
 
 enum Brand {
-    static let nsColor = NSColor(srgbRed: 0xA7 / 255, green: 0x8B / 255, blue: 0xFA / 255, alpha: 1)
+    /// Violet du logo, assombri en thème clair pour rester lisible sur le fond sable (3:1 au moins).
+    static let nsColor = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .aqua
+            ? NSColor(srgbRed: 0x7C / 255, green: 0x3A / 255, blue: 0xED / 255, alpha: 1)
+            : NSColor(srgbRed: 0xA7 / 255, green: 0x8B / 255, blue: 0xFA / 255, alpha: 1)
+    }
     static let color = Color(nsColor)
+}
+
+/// Haut de la fenêtre principale : un bandeau de 52 px (`TitleBand`) remplace la barre de titre, avec les boutons de fenêtre,
+/// le nom de l'appli et les actions de la page sur un même axe (maquette `maquettes/barre-de-titre.html`, « Mix 2 »). Les boutons sont calés à la
+/// main : sous macOS 27, la barre d'outils vide du modèle Socle recouvre le contenu SwiftUI (modèle : mPASTE).
+@MainActor
+enum WindowChrome {
+    static let barHeight: CGFloat = 52
+    /// Distance entre le bord gauche de la fenêtre et le nom de l'appli.
+    static let nameX: CGFloat = 104
+    /// 28 px dans le bandeau de 52 : 12 px d'air au-dessus et au-dessous.
+    static let buttonHeight: CGFloat = 28
+
+    static func apply(_ window: NSWindow) {
+        window.styleMask.insert(.fullSizeContentView)
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden // le titre reste défini (Mission Control, menu Fenêtre)
+        window.titlebarSeparatorStyle = .none
+    }
+
+    /// macOS replace les boutons à chaque redimensionnement ou changement de focus : à rappeler après chacun.
+    static func placeButtons(_ window: NSWindow) {
+        guard !window.styleMask.contains(.fullScreen), let close = window.standardWindowButton(.closeButton),
+              let container = close.superview?.superview else { return }
+        container.frame = NSRect(x: 0, y: window.frame.height - barHeight, width: window.frame.width, height: barHeight)
+        close.superview?.frame = container.bounds
+        for (i, kind) in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton].enumerated() {
+            guard let button = window.standardWindowButton(kind) else { continue }
+            button.setFrameOrigin(NSPoint(x: 20 + CGFloat(i) * 23, y: (barHeight - button.frame.height) / 2))
+        }
+    }
 }
 
 enum Log {
@@ -64,7 +100,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowDidResize(_ notification: Notification) {
-        if let w = notification.object as? NSWindow, !w.inLiveResize { WindowSize.save(w) }
+        guard let w = notification.object as? NSWindow else { return }
+        WindowChrome.placeButtons(w)
+        if !w.inLiveResize { WindowSize.save(w) }
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) { placeButtons(notification) }
+    func windowDidResignKey(_ notification: Notification) { placeButtons(notification) }
+    func windowDidExitFullScreen(_ notification: Notification) { placeButtons(notification) }
+
+    private func placeButtons(_ notification: Notification) {
+        if let w = notification.object as? NSWindow { WindowChrome.placeButtons(w) }
     }
 
     func windowDidEndLiveResize(_ notification: Notification) {
@@ -96,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let w = NSWindow(contentViewController: hosting)
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.title = "hdCLEANER"
+            WindowChrome.apply(w)
             w.contentMinSize = WindowSize.minimum
             w.setContentSize(WindowSize.loaded())
             w.isReleasedWhenClosed = false
@@ -104,6 +151,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             window = w
         }
         if quiet { window?.orderBack(nil) } else { window?.present() }
+        DispatchQueue.main.async { [weak self] in // après la première mise en page d'AppKit
+            if let w = self?.window { WindowChrome.placeButtons(w) }
+        }
     }
 
     private func makeMenu() -> NSMenu {
@@ -160,6 +210,38 @@ enum WindowSize {
         guard !window.styleMask.contains(.fullScreen), !window.isZoomed else { return }
         let size = window.contentRect(forFrameRect: window.frame).size
         UserDefaults.standard.set("\(Int(size.width)),\(Int(size.height))", forKey: key)
+    }
+}
+
+/// Zones vides du bandeau du haut : elles déplacent la fenêtre (double-clic : agrandir), comme une barre de titre.
+struct WindowDragArea: NSViewRepresentable {
+    final class Handle: NSView {
+        override func mouseDown(with event: NSEvent) {
+            if event.clickCount == 2 { window?.performZoom(nil) } else { window?.performDrag(with: event) }
+        }
+    }
+
+    func makeNSView(context: Context) -> NSView { Handle() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+/// Bandeau du haut : nom de l'appli à droite des boutons de fenêtre, actions de la page au bout.
+struct TitleBand<Actions: View>: View {
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        HStack(spacing: Socle.M.space3) {
+            Text(branded: "hdCLEANER").font(.system(size: 15, weight: .bold)).foregroundStyle(Socle.C.textStrong)
+                .allowsHitTesting(false)
+            Spacer(minLength: Socle.M.space3).allowsHitTesting(false)
+            HStack(spacing: Socle.M.space2) { actions }.fixedSize()
+        }
+        .padding(.leading, WindowChrome.nameX)
+        .padding(.trailing, Socle.M.space3)
+        .frame(maxWidth: .infinity, minHeight: WindowChrome.barHeight, maxHeight: WindowChrome.barHeight)
+        .background(WindowDragArea())
+        .background(Socle.C.surfaceRaised)
+        .overlay(alignment: .bottom) { Rectangle().fill(Socle.C.border).frame(height: 1).allowsHitTesting(false) }
     }
 }
 

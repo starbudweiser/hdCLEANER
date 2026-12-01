@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette — Barre de titre</title>
+<style>
+:root{--bg:#131316;--surface:#1c1c1f;--raised:#232327;--control:#2c2c31;--selected:#35353a;--border:#303035;--sub:#26262a;--strong:#fff;--text:#f5f5f7;--muted:#98989f;--subtle:#8a8a92;--ok:#30d158;--brand:#a78bfa;--ink:255,255,255}
+.win.light{--bg:#ece3d0;--surface:#f7f1e3;--raised:#f7f1e3;--control:#e1d6bd;--selected:#dbcdae;--border:#d6c9ab;--sub:#e3d9c1;--strong:#1c180e;--text:#2b2619;--muted:#5c533d;--subtle:#5f553e;--ok:#276038;--brand:#7c3aed;--ink:0,0,0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#aaa;font:12px/1.3 -apple-system,"SF Pro Text",sans-serif;padding:14px}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar button{background:#2c2c31;color:#f5f5f7;border:0;border-radius:4px;height:26px;padding:0 12px;cursor:pointer;font:inherit}
+.bar button.on{background:#fbbf24;color:#1a1a1a}.bar .gap{flex:1}
+#note{margin-bottom:10px;min-height:32px;max-width:1064px}
+.win{position:relative;width:1064px;height:933px;background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;color:var(--text);transform-origin:top left}
+.abs{position:absolute;white-space:nowrap}
+.light-dot{position:absolute;width:14px;height:14px;border-radius:50%}
+.name{position:absolute;font-weight:700;color:var(--strong);white-space:nowrap}.name i{font-style:normal;color:var(--brand)}
+.panel{position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.item{display:flex;align-items:center;gap:8px;height:28px;margin:0 7px;padding:0 8px;border-radius:4px;color:var(--muted);font-size:13px;position:relative}
+.item.on{background:var(--selected);color:var(--strong)}
+.item s{width:14px;height:12px;border:1.3px solid currentColor;border-radius:3px;text-decoration:none;margin:0 1px}
+.group{font-size:11px;color:var(--subtle);padding:0 15px;height:26px;display:flex;align-items:flex-end;padding-bottom:5px}
+.mark{position:absolute;border-radius:50%;width:388px;height:388px;left:-62px;bottom:-116px;background:rgba(var(--ink),.025)}
+.mark b{position:absolute;border-radius:50%;border:1px solid rgba(var(--ink),.05)}
+.mark em{position:absolute;inset:0;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--brand) 8%,transparent) 0 100deg,transparent 0)}
+.h1{font-size:17.6px;font-weight:700;letter-spacing:.025em;color:var(--strong)}.meta{font-size:12px;color:var(--muted)}
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:13px;font-weight:500;background:var(--control);color:var(--strong);white-space:nowrap}
+.btn.action{background:#fbbf24;color:#1a1a1a;font-weight:700;opacity:.4}
+.row{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-bottom:1px solid var(--sub)}
+.row:last-child{border:0}.row u{width:24px;height:24px;border-radius:4px;background:color-mix(in srgb,var(--subtle) 18%,transparent);flex:none;text-decoration:none}
+.row div{flex:1;font-size:13px}.row div span{display:block;font-size:12px;color:var(--muted)}
+.row>b{font-size:13px;font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums}
+</style></head><body>
+<div class="bar"><span id="views"></span><span class="gap"></span>
+<button id="tdark" class="on">Sombre</button><button id="tlight">Clair sable</button></div>
+<div id="note"></div>
+<div id="fit"><div class="win" id="win"></div></div>
+<script>
+const abs=(x,y,html,cls='abs',st='')=>`<div class="${cls}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+const lights=(xs,y)=>['#ff5f57','#febc2e','#28c840'].map((c,i)=>`<i class="light-dot" style="left:${xs[i]}px;top:${y}px;background:${c}"></i>`).join('');
+const name=(x,axis,size)=>`<div class="name" style="left:${x}px;top:${axis-12}px;height:24px;line-height:24px;font-size:${size}px"><i>hd</i>CLEANER</div>`;
+const it=(t,on)=>`<div class="item ${on?'on':''}"><s></s>${t}</div>`;
+const g=t=>`<div class="group">${t}</div>`;
+function sidebar(x,y,h,withName){
+ return `<div class="panel" style="left:${x}px;top:${y}px;width:228px;height:${h}px">
+ <div class="mark"><em></em>${[27,52,78,103,128].map(i=>`<b style="inset:${i}px"></b>`).join('')}</div>
+ <div style="position:relative">${withName?'<div class="name" style="position:static;font-size:17.6px;padding:15px 15px 12px"><i>hd</i>CLEANER</div>':'<div style="height:7px"></div>'}
+ ${it('Aperçu',1)}${g('Nettoyer')}${it('Nettoyage')}${it('Applications')}${it('Doublons')}${it('Rangement')}${g('Analyser')}${it('Carte')}${it('Chronologie')}${it('Sécurité')}${g('Outils')}${it('Entretien')}${it('Permissions')}${it('Invisibles')}${it('Corrections système')}</div>
+ <div style="position:absolute;left:0;right:0;bottom:6px">${it('Réglages')}${it('À propos')}
+ <div style="margin:6px 15px 0;border-top:1px solid var(--border);padding-top:7px">
+ <div style="font-size:13px;font-weight:600;color:var(--strong)">292,22 Go</div><div class="meta">libres sur Macintosh HD</div>
+ <div style="height:4px;background:var(--control);margin:6px 0"><div style="height:4px;width:70%;background:var(--subtle)"></div></div>
+ <div style="font-size:11px;color:var(--muted)"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px"></span>Seuil surveillé : Macintosh HD</div></div></div></div>`;
+}
+const row=(t,h,s)=>`<div class="row"><u></u><div>${t}<span>${h}</span></div><b>${s}</b></div>`;
+// x : bord gauche du contenu, r : bord droit, top : haut de la ligne de titre, bh : hauteur des boutons
+function content(x,r,top,bh){
+ const w=r-x, mid=top+18, wa=276, ws=116;
+ return abs(x,mid-19,'<div class="h1">Aperçu</div><div class="meta">Pas encore analysé</div>')
+ +`<div class="btn action" style="left:${r-wa}px;top:${mid-bh/2}px;width:${wa}px;height:${bh}px">Nettoyer les éléments sûrs (0 Ko)</div>`
+ +`<div class="btn" style="left:${r-wa-8-ws}px;top:${mid-bh/2}px;width:${ws}px;height:${bh}px">Tout analyser</div>`
+ +abs(x,top+52,'<span style="font-size:28px;font-weight:500;color:var(--strong)">702,39 Go</span> <span style="font-size:13px;color:var(--muted);margin-left:5px">utilisés sur 994,61 Go</span>')
+ +`<div class="abs" style="left:${x}px;top:${top+99}px;width:${w}px;height:10px;background:var(--control);border-radius:2px;overflow:hidden"><div style="height:10px;width:70.6%;background:var(--subtle)"></div></div>`
+ +`<div class="panel" style="left:${x}px;top:${top+121}px;width:${w}px">${row('Autres données','macOS, documents, photos : hdCLEANER n’y touche pas','702,39 Go')}${row('Espace purgeable','Instantanés Time Machine et caches que macOS peut libérer','22,99 Go')}${row('Libre','Disponible pour de nouveaux fichiers','292,22 Go')}</div>`
+ +abs(x,top+266,'<div style="font-size:13px;color:var(--muted)">L’analyse ne modifie rien.</div>');
+}
+// Bandeau coloré de B, hauteur h, avec la ligne unique de A
+const band=h=>`<div style="position:absolute;left:0;right:0;top:0;height:${h}px;background:var(--raised);border-bottom:1px solid var(--border)"></div>`+lights([20,43,66],(h-14)/2)+name(104,h/2,15);
+const actions=(r,mid,bh)=>`<div class="btn action" style="left:${r-276}px;top:${mid-bh/2}px;width:276px;height:${bh}px">Nettoyer les éléments sûrs (0 Ko)</div><div class="btn" style="left:${r-400}px;top:${mid-bh/2}px;width:116px;height:${bh}px">Tout analyser</div>`;
+const title=(x,mid)=>abs(x,mid-19,'<div class="h1">Aperçu</div><div class="meta">Pas encore analysé</div>');
+function body(x,r,y){const w=r-x;
+ return abs(x,y,'<span style="font-size:28px;font-weight:500;color:var(--strong)">702,39 Go</span> <span style="font-size:13px;color:var(--muted);margin-left:5px">utilisés sur 994,61 Go</span>')
+ +`<div class="abs" style="left:${x}px;top:${y+47}px;width:${w}px;height:10px;background:var(--control);border-radius:2px;overflow:hidden"><div style="height:10px;width:70.6%;background:var(--subtle)"></div></div>`
+ +`<div class="panel" style="left:${x}px;top:${y+69}px;width:${w}px">${row('Autres données','macOS, documents, photos : hdCLEANER n’y touche pas','702,39 Go')}${row('Espace purgeable','Instantanés Time Machine et caches que macOS peut libérer','22,99 Go')}${row('Libre','Disponible pour de nouveaux fichiers','292,22 Go')}</div>`
+ +abs(x,y+214,'<div style="font-size:13px;color:var(--muted)">L’analyse ne modifie rien.</div>');
+}
+const views=[
+ ['Mix 1 · Titre de page dans le bandeau','Bandeau coloré de 52 px avec filet. Dessus, sur un seul axe : boutons de fenêtre, nom, titre de page aligné sur le contenu, actions à droite. Le contenu commence juste dessous.',
+  ()=>band(52)+title(260,26)+actions(1052,26,28)+sidebar(12,64,857,false)+body(252,1052,68)],
+ ['Mix 2 · Actions dans le bandeau','Bandeau coloré de 52 px : boutons de fenêtre, nom et actions. Le titre de page reste sous le bandeau, au-dessus du contenu.',
+  ()=>band(52)+actions(1052,26,28)+sidebar(12,64,857,false)+title(252,83)+body(252,1052,116)],
+ ['Mix 3 · Bandeau fin','Bandeau coloré de 40 px, plus discret : boutons de fenêtre et nom seuls. Titre de page et actions restent ensemble sous le bandeau.',
+  ()=>band(40)+sidebar(12,52,869,false)+content(252,1052,52,36)],
+ ['A · Une seule ligne','Socle « Haut de la fenêtre » : plus de barre de titre séparée. Boutons de fenêtre (x = 20, 43, 66), nom (x = 104), titre de page et actions sur le même axe, à 26 px du haut. Rangée de 52 px, boutons de 28 px, marges de 20 px. Le nom quitte la barre latérale.',
+  ()=>lights([20,43,66],19)+name(104,26,15)+sidebar(20,52,861,false)+content(260,1044,8,28)],
+ ['B · Titre coloré','Socle « Barre de titre de la fenêtre principale » : la barre native de 28 px reste, le titre gris centré devient le nom coloré à droite des boutons. Le nom quitte la barre latérale ; le reste ne bouge pas.',
+  ()=>`<div style="position:absolute;left:0;right:0;top:0;height:28px;border-bottom:1px solid var(--border)"></div>`+lights([9,29,49],7)+name(77,14,15)+sidebar(12,40,881,false)+content(252,1052,44,36)],
+ ['Actuel','Aujourd’hui : titre gris centré, puis le nom répété en couleur dans la barre latérale.',
+  ()=>`<div style="position:absolute;left:0;right:0;top:0;height:28px;border-bottom:1px solid var(--border);text-align:center;line-height:27px;font-weight:700;font-size:13px;color:var(--muted)">hdCLEANER</div>`+lights([9,29,49],7)+sidebar(12,40,881,true)+content(252,1052,44,36)]
+];
+const bar=document.getElementById('views'),win=document.getElementById('win'),fit=document.getElementById('fit');
+views.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.style.marginRight='6px';b.onclick=()=>go(i);bar.appendChild(b)});
+function go(i){win.innerHTML=views[i][2]();document.getElementById('note').textContent=views[i][1];[...bar.children].forEach((b,j)=>b.classList.toggle('on',i===j))}
+function th(l){win.classList.toggle('light',l);tlight.classList.toggle('on',l);tdark.classList.toggle('on',!l)}
+function scale(){const k=Math.min(1,(innerWidth-28)/1064);win.style.transform=`scale(${k})`;fit.style.height=933*k+'px';fit.style.width=1064*k+'px'}
+tdark.onclick=()=>th(false);tlight.onclick=()=>th(true);addEventListener('resize',scale);go(0);scale();
+</script>
+</body></html>
