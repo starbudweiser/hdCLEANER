@@ -361,7 +361,8 @@ enum SelfTest {
         store.save()
     }
 
-    /// Haut de la fenêtre : qui reçoit un clic sur la ligne des boutons de fenêtre (le contenu ou la barre de titre) ?
+    /// Haut de la fenêtre : qui reçoit un clic sur la ligne des boutons de fenêtre (le contenu ou la barre de titre), et
+    /// les boutons restent-ils en place après un changement de thème ou de titre ?
     private static func chrome() {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
@@ -382,6 +383,28 @@ enum SelfTest {
         for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
             if let b = w.standardWindowButton(kind) { let r = b.convert(b.bounds, to: nil); Swift.print("bouton x", r.midX, "depuis le haut", w.frame.height - r.midY) }
         }
+        // Un changement de thème ou de titre ne prévient pas le délégué : les boutons doivent rester au milieu du bandeau.
+        var misplaced = 0
+        func check(_ step: String, _ change: () -> Void) {
+            change()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+            w.layoutIfNeeded()
+            w.displayIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+            guard let close = w.standardWindowButton(.closeButton), let container = close.superview?.superview else { return }
+            let r = close.convert(close.bounds, to: nil), top = w.frame.height - r.midY
+            let ok = abs(top - WindowChrome.barHeight / 2) <= 0.5 && abs(r.midX - 27) <= 0.5
+            if !ok { misplaced += 1 }
+            Swift.print(ok ? "OK    " : "ÉCHEC ", step, "— barre", container.frame.height, "px, bouton x", r.midX, "depuis le haut", top)
+        }
+        check("thème clair") { Socle.apply(.light) }
+        check("thème sombre") { Socle.apply(.dark) }
+        check("thème du système") { Socle.apply(.system) }
+        check("nouveau titre") { w.title = "hdCLEANER – essai" }
+        check("titre d'origine") { w.title = "hdCLEANER" }
+        check("redimensionnement") { w.setContentSize(NSSize(width: 1000, height: 700)); WindowChrome.placeButtons(w) }
+        check("thème clair après redimensionnement") { Socle.apply(.light) }
+        Swift.print(misplaced == 0 ? "boutons de fenêtre : tout est en place" : "boutons de fenêtre : \(misplaced) défaut(s)")
     }
 
     private static func render(to dir: URL) {

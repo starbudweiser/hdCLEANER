@@ -30,6 +30,21 @@ enum WindowChrome {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden // le titre reste défini (Mission Control, menu Fenêtre)
         window.titlebarSeparatorStyle = .none
+        watch(window)
+    }
+
+    /// Un changement de thème ou de titre remet la barre à 32 px sans prévenir le délégué, boutons à cheval sur le
+    /// haut de la fenêtre : on surveille le cadre de la barre et on les replace.
+    private static func watch(_ window: NSWindow) {
+        guard let container = window.standardWindowButton(.closeButton)?.superview?.superview else { return }
+        container.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: container, queue: nil) { [weak window, weak container] _ in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    if let window, let container, abs(container.frame.height - barHeight) > 0.5 { placeButtons(window) }
+                }
+            }
+        }
     }
 
     /// macOS replace les boutons à chaque redimensionnement ou changement de focus : à rappeler après chacun.
