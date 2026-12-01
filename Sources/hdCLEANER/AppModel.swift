@@ -69,7 +69,11 @@ final class AppModel: ObservableObject {
         timeline = TimelineModel(home: home)
         fixes = SystemFixesModel(home: home)
         security = SecurityModel(home: home)
-        settings = AppSettings.decode(defaults.data(forKey: Self.settingsKey))
+        let stored = defaults.data(forKey: Self.settingsKey)
+        var loaded = AppSettings.decode(stored)
+        // Édition de développement : la protection en temps réel reste à l'appli installée, sauf choix contraire.
+        if stored == nil && Edition.isDev { loaded.realtimeProtection = false }
+        settings = loaded
         watcher.onRemoved = { [weak self] removed in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.invisibles.noteWatched(removed); self?.onMonitorChange?() } }
         }

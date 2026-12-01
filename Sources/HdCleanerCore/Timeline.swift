@@ -134,7 +134,7 @@ public struct TimelineStore {
     public var data: TimelineData
 
     public static func location(home: URL) -> URL {
-        home.appendingPathComponent("Library/Application Support/hdCLEANER/timeline.json")
+        home.appendingPathComponent("Library/Application Support/\(Edition.dataFolder)/timeline.json")
     }
 
     public init(url: URL) {

@@ -163,7 +163,7 @@ public enum Quarantine {
     public enum Failure: Error { case refused, missing, occupied }
 
     public static func folder(home: URL) -> URL {
-        home.appendingPathComponent("Library/Application Support/hdCLEANER/Quarantine")
+        home.appendingPathComponent("Library/Application Support/\(Edition.dataFolder)/Quarantine")
     }
 
     /// Fichiers que l'on peut isoler sans mot de passe : dossier personnel ou applis.

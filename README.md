@@ -46,6 +46,7 @@ The app checks GitHub once a day for a new release and shows what changed before
 ```bash
 swift test        # unit tests
 ./build.sh        # builds, signs and installs hdCLEANER.app
+DEV=1 ./build.sh  # development copy in build/, with its own bundle id and data
 ```
 
 `build.sh` signs through a helper script specific to the author's machine; edit `SIGN_TOOL` (or use `SIGN_IDENTITY="<certificate name>" ./build.sh`).

@@ -79,7 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         status = MonitorStatus(model: model, open: { [weak self] in self?.showWindow() })
         model.startMonitoring()
         model.applyWatcher()
-        model.updater.start()
+        if !Edition.isDev { model.updater.start() }
         model.timeline.start()
         model.security.start(realtime: model.settings.realtimeProtection)
         DistributedNotificationCenter.default().addObserver(forName: SingleInstance.showWindow, object: nil, queue: .main) { [weak self] _ in
@@ -187,7 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         let app = submenu("hdCLEANER")
         add(app, L("about.menu"), #selector(openAbout), target: self)
-        add(app, L("menu.checkUpdates"), #selector(checkUpdates), target: self)
+        if !Edition.isDev { add(app, L("menu.checkUpdates"), #selector(checkUpdates), target: self) }
         app.addItem(.separator())
         add(app, L("menu.settings"), #selector(openSettings), ",", target: self)
         app.addItem(.separator())
@@ -246,7 +246,7 @@ struct TitleBand<Actions: View>: View {
 
     var body: some View {
         HStack(spacing: Socle.M.space3) {
-            Text(branded: "hdCLEANER").font(.system(size: 15, weight: .bold)).foregroundStyle(Socle.C.textStrong)
+            Text(branded: Edition.isDev ? "hdCLEANER DEV" : "hdCLEANER").font(.system(size: 15, weight: .bold)).foregroundStyle(Socle.C.textStrong)
                 .allowsHitTesting(false)
             Spacer(minLength: Socle.M.space3).allowsHitTesting(false)
             HStack(spacing: Socle.M.space2) { actions }.fixedSize()
@@ -308,7 +308,7 @@ final class MonitorStatus: NSObject {
             menu.addItem(about)
             let upd = NSMenuItem(title: L("menu.checkUpdates"), action: #selector(checkUpdates), keyEquivalent: "")
             upd.target = self
-            menu.addItem(upd)
+            if !Edition.isDev { menu.addItem(upd) }
             menu.addItem(NSMenuItem(title: L("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
             // Menu ouvert à la main, ancré sur le bouton : le menu attaché à l'item s'ouvrait parfois loin de l'icône (plusieurs écrans).
             self.menu = menu
@@ -383,6 +383,7 @@ enum LoginAgent {
     static var enabled: Bool { service.status == .enabled }
 
     static func set(_ on: Bool) -> Bool {
+        guard !Edition.isDev else { return false }
         do {
             if on { try service.register() } else { try service.unregister() }
             return true

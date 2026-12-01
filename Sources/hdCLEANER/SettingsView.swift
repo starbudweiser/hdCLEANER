@@ -116,7 +116,7 @@ struct SettingsView: View {
             row(L("settings.loginApp"), help: L("settings.loginHelp")) {
                 Toggle("", isOn: Binding(get: { atLogin }, set: { on in
                     if LoginAgent.set(on) { atLogin = on; model.onMonitorChange?() }
-                })).labelsHidden()
+                })).labelsHidden().disabled(Edition.isDev)
             }
         }
     }
@@ -163,6 +163,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .disabled(Edition.isDev)
     }
 
     private var updateIsError: Bool { if case .failed = model.updater.state { true } else { false } }
