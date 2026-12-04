@@ -1,8 +1,9 @@
 // Mise à jour automatique des applis Skyrim Tools et personnelles (Swift). Remplace UpdateCheck.swift.
 //
-// FICHIER COMMUN : la source est _tools/shared/Updater.swift (avec UpdaterView.swift), recopiée dans chaque appli par
-// _tools/sync_shared.sh. Ne pas le modifier dans une appli. Tests : _tools/shared/swift-tests (swift test).
-// Mêmes règles que _tools/shared/updater.py :
+// FICHIER COMMUN : la source est /Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/Updater.swift (avec UpdaterView.swift),
+// recopiée dans chaque appli par les sync_shared.sh de DEV/_TOOLS (toolkit) et de SKYRIM/TOOLS/MAC/_tools (Skyrim).
+// Ne pas le modifier dans une appli. Tests : DEV/_TOOLS/shared/swift-tests (swift test).
+// Mêmes règles que SKYRIM/TOOLS/MAC/_tools/shared/updater.py :
 // - une requête par jour au plus (GET /repos/starbudweiser/<dépôt>/releases), plus « Rechercher les mises à jour… » ;
 // - les releases publiées plus récentes que la version installée sont listées, leurs notes (balises
 //   <!-- notes:xx --> de release_notes.py) s'affichent dans la langue de l'appli avant toute installation ;
