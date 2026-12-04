@@ -137,13 +137,17 @@ struct SidebarView: View {
 }
 
 /// En-tête commun à tous les panneaux : titre, une phrase, et les actions à droite.
-struct PageHeader: View {
+struct PageHeader<Actions: View>: View {
     let title: String
     let subtitle: String
+    @ViewBuilder let actions: Actions
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // En surimpression : les boutons (28 px) restent centrés sur le titre sans déplacer le sous-titre.
             Text(title).socle(Socle.T.heading).foregroundStyle(Socle.C.textStrong)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .trailing) { HStack(spacing: Socle.M.space2) { actions }.fixedSize() }
             Text(subtitle).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 40, alignment: .topLeading)
@@ -169,7 +173,9 @@ struct OverviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Socle.M.space3) {
-            PageHeader(title: Mode.overview.title, subtitle: model.result == nil ? L("ov.notScanned") : L("ov.scanned"))
+            PageHeader(title: Mode.overview.title, subtitle: model.result == nil ? L("ov.notScanned") : L("ov.scanned")) {
+                PageActions(confirming: $confirming)
+            }
             if case .scanning(let category, let part) = model.phase {
                 VStack(alignment: .leading, spacing: Socle.M.space1_5) {
                     Text(L("scan.running", category.title)).socle(Socle.T.label).foregroundStyle(Socle.C.text).lineLimit(1)

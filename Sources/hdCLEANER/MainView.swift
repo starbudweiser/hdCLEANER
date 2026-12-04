@@ -37,7 +37,7 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                TitleBand { bandActions }
+                TitleBand { EmptyView() }
                 HStack(spacing: Socle.M.space3) {
                     SidebarView().frame(width: 228)
                     VStack(alignment: .leading, spacing: Socle.M.space3) {
@@ -82,18 +82,27 @@ struct MainView: View {
         .ignoresSafeArea(.container, edges: .top) // le bandeau passe sous les boutons de fenêtre
     }
 
-    private var header: some View { PageHeader(title: model.mode.title, subtitle: model.mode.subtitle) }
+    private var header: some View {
+        PageHeader(title: model.mode.title, subtitle: model.mode.subtitle) {
+            if model.mode == .clean { PageActions(confirming: $confirming) }
+        }
+    }
+}
 
-    /// Actions de la page affichée, dans le bandeau du haut.
-    @ViewBuilder private var bandActions: some View {
+/// Actions de la page, face à son titre et alignées à droite.
+struct PageActions: View {
+    @EnvironmentObject private var model: AppModel
+    @Binding var confirming: Bool
+
+    var body: some View {
         let busy: Bool = { if case .idle = model.phase { false } else { true } }()
-        let secondary = SocleButtonStyle(.secondary, height: WindowChrome.buttonHeight)
+        let scan = SocleButtonStyle(.primary, height: WindowChrome.buttonHeight)
         if model.mode == .overview {
-            Button(L("ov.scan")) { model.scan() }.buttonStyle(secondary).disabled(busy)
+            Button(L("ov.scan")) { model.scan() }.buttonStyle(scan).disabled(busy)
             Button(L("ov.cleanSafe", SizeFormat.text(model.selectedItems.reduce(0) { $0 + $1.size }))) { model.mode = .clean; confirming = true }
                 .buttonStyle(SocleButtonStyle(.action, height: WindowChrome.buttonHeight)).disabled(busy || model.selection.isEmpty)
         } else if model.mode == .clean {
-            Button(L(model.result == nil ? "scan.start" : "scan.again")) { model.scan() }.buttonStyle(secondary).disabled(busy)
+            Button(L(model.result == nil ? "scan.start" : "scan.again")) { model.scan() }.buttonStyle(scan).disabled(busy)
         }
     }
 }
