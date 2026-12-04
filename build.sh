@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SIGN_TOOL="/Volumes/SKYRIM/TOOLS/MAC/_tools/sign_app.sh"
+SIGN_TOOL="/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh"
 APP="build/hdCLEANER.app"
 [ "${DEV:-0}" = "1" ] && APP="build/hdCLEANER DEV.app"
 FLAGS=()

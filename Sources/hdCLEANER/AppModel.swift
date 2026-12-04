@@ -60,7 +60,7 @@ final class AppModel: ObservableObject {
     }
 
     private let defaults: UserDefaults
-    let updater = UpdateEngine.shared  // mise à jour automatique commune (_tools/shared/Updater.swift)
+    let updater = UpdateEngine.shared  // mise à jour automatique commune (DEV/_TOOLS/shared/Updater.swift)
     private var bag = Set<AnyCancellable>()
 
     init(home: URL = AppModel.defaultHome, defaults: UserDefaults = .standard) {
