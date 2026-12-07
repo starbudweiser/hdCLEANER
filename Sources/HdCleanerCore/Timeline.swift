@@ -129,17 +129,48 @@ public enum Timeline {
 }
 
 /// Historique enregistré en JSON ; borné (relevés d'espace libre ramenés à un par jour au-delà de 30 jours, 2 ans au plus ; 120 relevés de dossiers).
+/// Deux fichiers : `timeline.json` (relevés d'espace libre, réécrit toutes les 30 min, quelques dizaines de Ko) et
+/// `timeline-snapshots.json` (relevés de dossiers, plusieurs Mo, réécrit seulement quand un relevé s'ajoute, une fois par jour).
+/// En mémoire, un même chemin n'est gardé qu'une fois pour tous les relevés (sinon 120 relevés × milliers de dossiers).
 public struct TimelineStore {
     public let url: URL
     public var data: TimelineData
+    /// Relevés de dossiers à réécrire au prochain `save()` (ajout, ou migration de l'ancien fichier unique).
+    private var snapshotsDirty = false
 
     public static func location(home: URL) -> URL {
         home.appendingPathComponent("Library/Application Support/\(Edition.dataFolder)/timeline.json")
     }
 
+    /// `timeline.json` → `timeline-snapshots.json`, à côté.
+    public var snapshotsURL: URL { url.deletingLastPathComponent().appendingPathComponent(url.deletingPathExtension().lastPathComponent + "-snapshots.json") }
+
     public init(url: URL) {
         self.url = url
         if let raw = try? Data(contentsOf: url), let decoded = try? JSONDecoder.timeline.decode(TimelineData.self, from: raw) { data = decoded } else { data = TimelineData() }
+        if let raw = try? Data(contentsOf: snapshotsURL), let file = try? JSONDecoder.timeline.decode(SnapshotFile.self, from: raw) {
+            data.snapshots = file.snapshots
+        } else if !data.snapshots.isEmpty {
+            snapshotsDirty = true // ancien format : les relevés de dossiers étaient dans timeline.json
+        }
+        data.snapshots = Self.sharingPaths(data.snapshots)
+        Self.returnFreedMemory()
+    }
+
+    /// Lire ou écrire plusieurs Mo de JSON laisse des pages libres que l'allocateur garde : on les rend au système.
+    static func returnFreedMemory() { malloc_zone_pressure_relief(nil, 0) }
+
+    /// Même relevés, mais chaque chemin n'existe qu'une fois en mémoire (les clés identiques partagent leur texte).
+    static func sharingPaths(_ snapshots: [SpaceSnapshot]) -> [SpaceSnapshot] {
+        var table: [String: String] = [:]
+        return snapshots.map { s in
+            var sizes: [String: Int64] = [:]
+            sizes.reserveCapacity(s.sizes.count)
+            for (path, size) in s.sizes {
+                if let shared = table[path] { sizes[shared] = size } else { table[path] = path; sizes[path] = size }
+            }
+            return SpaceSnapshot(date: s.date, sizes: sizes)
+        }
     }
 
     public mutating func add(sample: SpaceSample, minimumGap: TimeInterval = 1800) {
@@ -150,7 +181,8 @@ public struct TimelineStore {
 
     public mutating func add(snapshot: SpaceSnapshot) {
         data.snapshots.append(snapshot)
-        data.snapshots = Array(data.snapshots.sorted { $0.date < $1.date }.suffix(120))
+        data.snapshots = Self.sharingPaths(Array(data.snapshots.sorted { $0.date < $1.date }.suffix(120)))
+        snapshotsDirty = true
     }
 
     public var lastSnapshotDate: Date? { data.snapshots.map(\.date).max() }
@@ -167,9 +199,58 @@ public struct TimelineStore {
         }
     }
 
-    public func save() {
+    public mutating func save() {
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let raw = try? JSONEncoder.timeline.encode(data) { try? raw.write(to: url, options: .atomic) }
+        // Relevés de dossiers d'abord : en cas de migration, l'ancien fichier ne perd les siens qu'une fois ceux-ci écrits.
+        if snapshotsDirty, let raw = try? JSONEncoder.timeline.encode(SnapshotFile(data.snapshots)), (try? raw.write(to: snapshotsURL, options: .atomic)) != nil {
+            snapshotsDirty = false
+            Self.returnFreedMemory()
+        }
+        guard !snapshotsDirty else { return }
+        var light = TimelineData()
+        light.samples = data.samples
+        if let raw = try? JSONEncoder.timeline.encode(light) { try? raw.write(to: url, options: .atomic) }
+    }
+}
+
+/// Relevés de dossiers sur disque, sous forme compacte : chaque chemin une seule fois, puis pour chaque relevé une suite
+/// « numéro du chemin, taille ». La lecture ne crée alors qu'un texte par chemin, au lieu d'un par chemin et par relevé.
+struct SnapshotFile: Codable {
+    struct Entry: Codable {
+        var date: Date
+        var sizes: [Int64] // numéro, taille, numéro, taille…
+    }
+    var paths: [String]
+    var entries: [Entry]
+
+    init(_ snapshots: [SpaceSnapshot]) {
+        var index: [String: Int64] = [:]
+        var paths: [String] = []
+        entries = snapshots.map { s in
+            var flat: [Int64] = []
+            flat.reserveCapacity(s.sizes.count * 2)
+            for (path, size) in s.sizes.sorted(by: { $0.key < $1.key }) {
+                let i: Int64
+                if let known = index[path] { i = known } else { i = Int64(paths.count); index[path] = i; paths.append(path) }
+                flat.append(i); flat.append(size)
+            }
+            return Entry(date: s.date, sizes: flat)
+        }
+        self.paths = paths
+    }
+
+    var snapshots: [SpaceSnapshot] {
+        entries.map { e in
+            var sizes: [String: Int64] = [:]
+            sizes.reserveCapacity(e.sizes.count / 2)
+            var i = 0
+            while i + 1 < e.sizes.count {
+                let n = Int(e.sizes[i])
+                if n >= 0 && n < paths.count { sizes[paths[n]] = e.sizes[i + 1] }
+                i += 2
+            }
+            return SpaceSnapshot(date: e.date, sizes: sizes)
+        }
     }
 }
 

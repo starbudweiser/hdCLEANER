@@ -57,8 +57,8 @@ final class TimelineTests: XCTestCase {
 
     func testStoreRoundTripAndLimits() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("timeline-\(UUID().uuidString).json")
-        defer { try? FileManager.default.removeItem(at: url) }
         var store = TimelineStore(url: url)
+        defer { try? FileManager.default.removeItem(at: url); try? FileManager.default.removeItem(at: store.snapshotsURL) }
         store.add(sample: SpaceSample(date: now, available: 10 * GB, total: 100 * GB))
         store.add(sample: SpaceSample(date: now.addingTimeInterval(60), available: 9 * GB, total: 100 * GB)) // trop proche : ignoré
         store.add(sample: SpaceSample(date: now.addingTimeInterval(3600), available: 8 * GB, total: 100 * GB))
@@ -68,6 +68,25 @@ final class TimelineTests: XCTestCase {
         XCTAssertEqual(back.data.samples.count, 2)
         XCTAssertEqual(back.data.snapshots.first?.sizes["/h"], 5 * GB)
         XCTAssertEqual(back.lastSnapshotDate, now)
+    }
+
+    func testSnapshotsLiveApartAndOldSingleFileIsMigrated() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("timeline-\(UUID().uuidString).json")
+        var old = TimelineData()
+        old.samples = [SpaceSample(date: now, available: 10 * GB, total: 100 * GB)]
+        old.snapshots = [SpaceSnapshot(date: now, sizes: ["/h": 5 * GB, "/h/A": GB]), SpaceSnapshot(date: now.addingTimeInterval(Timeline.day), sizes: ["/h": 6 * GB, "/h/A": 2 * GB])]
+        try JSONEncoder.timeline.encode(old).write(to: url)
+        var store = TimelineStore(url: url)
+        defer { try? FileManager.default.removeItem(at: url); try? FileManager.default.removeItem(at: store.snapshotsURL) }
+        XCTAssertEqual(store.data.snapshots.count, 2)
+        store.save()
+        // timeline.json ne garde que l'espace libre ; les relevés de dossiers sont dans leur propre fichier.
+        let main = try JSONDecoder.timeline.decode(TimelineData.self, from: Data(contentsOf: url))
+        XCTAssertEqual(main.samples.count, 1)
+        XCTAssertTrue(main.snapshots.isEmpty)
+        let back = TimelineStore(url: url)
+        XCTAssertEqual(back.data.snapshots.map { $0.sizes["/h/A"] }, [GB, 2 * GB])
+        XCTAssertEqual(back.data.samples.count, 1)
     }
 
     func testOldSamplesAreThinnedToOnePerDay() {
