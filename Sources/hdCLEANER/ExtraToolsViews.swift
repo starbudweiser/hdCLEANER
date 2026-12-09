@@ -262,8 +262,9 @@ struct DiskMapView: View {
             }
         }
         .frame(width: max(tile.rect.width, 0), height: max(tile.rect.height, 0))
-        .offset(x: tile.rect.minX, y: tile.rect.minY)
+        // Avant l'offset : posée après, la zone cliquable reste au coin haut gauche, pas sur la case.
         .contentShape(Rectangle())
+        .offset(x: tile.rect.minX, y: tile.rect.minY)
         .help("\(tile.title) · \(SizeFormat.text(tile.size))")
         .onTapGesture(count: 2) { if let node = tile.node { model.open(node) } }
         .onTapGesture { if let node = tile.node { model.selected = node } }
