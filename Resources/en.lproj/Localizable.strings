@@ -309,6 +309,7 @@
 "ov.freeHelp" = "Available for new files";
 "ov.purgeable" = "Purgeable space";
 "ov.purgeableHelp" = "Time Machine snapshots and caches macOS can free";
+"ov.purgeableAuto" = "Caches managed by macOS, freed automatically when needed";
 "ov.trashNote" = "%@ of the used space is already in the Trash. Emptying it in the Finder frees it.";
 "ov.items" = "Items: %ld";
 "sidebar.about" = "About";

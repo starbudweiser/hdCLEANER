@@ -309,6 +309,7 @@
 "ov.freeHelp" = "Disponible para archivos nuevos";
 "ov.purgeable" = "Espacio purgable";
 "ov.purgeableHelp" = "Instantáneas de Time Machine y cachés que macOS puede liberar";
+"ov.purgeableAuto" = "Cachés gestionadas por macOS, liberadas automáticamente cuando hacen falta";
 "ov.trashNote" = "%@ del espacio usado ya están en la Papelera. Vaciarla en el Finder los libera.";
 "ov.items" = "Elementos: %ld";
 "sidebar.about" = "Acerca de";

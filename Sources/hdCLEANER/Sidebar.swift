@@ -255,7 +255,7 @@ struct OverviewView: View {
                 iconBox("clock.arrow.circlepath", Socle.C.textSubtle)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L("ov.purgeable")).socle(Socle.T.body).foregroundStyle(Socle.C.text)
-                    Text(L("ov.purgeableHelp")).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted).lineLimit(1)
+                    Text(L(model.result != nil && (model.result?.items[.snapshots] ?? []).isEmpty ? "ov.purgeableAuto" : "ov.purgeableHelp")).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted).lineLimit(1)
                 }
                 Spacer()
                 if let snaps = model.result?.items[.snapshots], !snaps.isEmpty {

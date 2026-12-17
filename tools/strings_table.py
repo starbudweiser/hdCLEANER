@@ -322,6 +322,7 @@ T = [
 ("ov.freeHelp", "Disponible pour de nouveaux fichiers", "Available for new files", "Disponible para archivos nuevos", "Disponibile per nuovi file"),
 ("ov.purgeable", "Espace purgeable", "Purgeable space", "Espacio purgable", "Spazio eliminabile"),
 ("ov.purgeableHelp", "Instantanés Time Machine et caches que macOS peut libérer", "Time Machine snapshots and caches macOS can free", "Instantáneas de Time Machine y cachés que macOS puede liberar", "Snapshot di Time Machine e cache che macOS può liberare"),
+("ov.purgeableAuto", "Caches gérés par macOS, libérés automatiquement au besoin", "Caches managed by macOS, freed automatically when needed", "Cachés gestionadas por macOS, liberadas automáticamente cuando hacen falta", "Cache gestite da macOS, liberate in automatico quando serve"),
 ("ov.trashNote", "%@ de l'espace utilisé sont déjà dans la Corbeille. La vider dans le Finder les libère.", "%@ of the used space is already in the Trash. Emptying it in the Finder frees it.", "%@ del espacio usado ya están en la Papelera. Vaciarla en el Finder los libera.", "%@ dello spazio usato sono già nel Cestino. Svuotarlo nel Finder li libera."),
 ("ov.items", "Éléments : %ld", "Items: %ld", "Elementos: %ld", "Elementi: %ld"),
 ("sidebar.about", "À propos", "About", "Acerca de", "Informazioni"),
