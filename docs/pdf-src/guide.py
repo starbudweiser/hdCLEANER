@@ -35,7 +35,7 @@ page(S2, ("Que devient chaque élément", "What happens to each item"),
             (["Instantanés Time Machine locaux", "supprimés avec le mot de passe ; macOS ne donne pas leur taille"], ["Local Time Machine snapshots", "removed with the password; macOS does not report their size"])]) +
      note(("Les éléments d'une appli ouverte sont signalés et ne sont pas cochés d'office. Retirer des langues modifie des applis, dont la signature peut devenir invalide.",
            "Items of a running app are flagged and not ticked by default. Removing languages modifies apps, whose signature may become invalid.")) +
-     shot("gros", ("Gros fichiers : rien n'est coché, à vous de choisir.", "Large files: nothing is ticked, you choose."), width="46%"), S2)
+     shot("gros", ("Gros fichiers : rien n'est coché, à vous de choisir.", "Large files: nothing is ticked, you choose."), width="45%"), S2)
 page(S2, ("Désinstaller une appli", "Uninstall an app"),
      text("Dans « Applications », choisissez une appli ou glissez-en une dans la fenêtre. hdCLEANER liste ses préférences, caches, conteneurs et services de démarrage. Décochez ce que vous gardez, puis « Désinstaller ». L'appli doit être fermée.",
           "In “Applications”, pick an app or drag one onto the window. hdCLEANER lists its preferences, caches, containers and launch services. Untick what you want to keep, then “Uninstall”. The app must be closed.") +
