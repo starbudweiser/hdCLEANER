@@ -1,0 +1,15 @@
+{
+  "nom": "hdCLEANER",
+  "lettre": 0,
+  "accent": "#6d4fd6",
+  "version": "1.9.6",
+  "date": ["25 décembre 2026", "December 25, 2026"],
+  "collection": "DESKTOP MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code (Anthropic)",
+  "licence": "MIT",
+  "depot": "github.com/starbudweiser/hdCLEANER",
+  "icone": "../../assets/icon.png",
+  "img": "../img",
+  "sortie": "..",
+  "documents": ["presentation", "guide"]
+}

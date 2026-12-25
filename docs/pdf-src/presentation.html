@@ -1,0 +1,124 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>hdCLEANER · Présentation / Overview</title><style>
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #fff; color: #26231e; font: 11.6pt/1.55 -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, sans-serif; }
+:root { --paper: #f6f2ea; --ink: #26231e; --ink2: #4f493f; --line: #ddd5c8; --accent: #6d4fd6; --dark: #131316; --card: #fffdf9; }
+.serif { font-family: "Iowan Old Style", "Palatino", "Hoefler Text", Georgia, serif; }
+.m { color: var(--accent); }
+.nm { text-transform: none; white-space: nowrap; }
+.side { display: flex; gap: 6mm; align-items: flex-start; }
+.side > .shot { flex: none; }
+.ident { display: flex; gap: 5mm; align-items: center; margin: 0 0 10px; }
+.ident img { width: 16mm; height: 16mm; }
+.page { position: relative; width: 297mm; height: 210mm; overflow: hidden; page-break-after: always; break-after: page; background: var(--paper); padding: 16mm 15mm 14mm 15mm; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.rh { position: absolute; left: 15mm; right: 15mm; top: 7mm; display: flex; justify-content: space-between; font-size: 7.8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+.rf { position: absolute; left: 15mm; right: 15mm; bottom: 6mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: var(--ink2); }
+.rf b { color: var(--ink); }
+.bi { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; position: relative; }
+.bi::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: .5pt solid var(--line); }
+.bi > .col { min-width: 0; }
+.tag { display: inline-block; font-size: 7.4pt; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); margin-bottom: 3px; }
+.kick { font-size: 8.4pt; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+h1, h2, h3, h4 { font-family: "Iowan Old Style", "Palatino", Georgia, serif; font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -.005em; }
+h2 { font-size: 25pt; margin-bottom: 8px; }
+h3 { font-size: 15.5pt; margin: 12px 0 5px; }
+h4 { font-size: 12pt; margin: 9px 0 3px; font-family: -apple-system, "SF Pro Text", Helvetica, sans-serif; font-weight: 700; }
+p { margin: 0 0 8px; }
+.lead { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 14.5pt; line-height: 1.45; color: #2e2a23; }
+.drop::first-letter { float: left; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 40pt; line-height: .82; padding: 3px 6px 0 0; color: var(--accent); font-weight: 600; }
+ul, ol { margin: 0 0 6px; padding-left: 15px; }
+li { margin: 1.5px 0; }
+code, .mono { font-family: "SF Mono", Menlo, monospace; font-size: 9.6pt; }
+code { background: #ece6da; border-radius: 3px; padding: 0 3px; }
+kbd { font-family: "SF Mono", Menlo, monospace; font-size: 9pt; background: #fff; border: .6pt solid #cfc6b6; border-bottom-width: 1.2pt; border-radius: 3px; padding: 0 4px; }
+pre { background: #1b1b1e; color: #e8e6e3; border-radius: 7px; padding: 8px 10px; font: 9pt/1.45 "SF Mono", Menlo, monospace; white-space: pre-wrap; margin: 4px 0 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 10.4pt; margin: 4px 0 8px; }
+th { text-align: left; font-weight: 700; font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); border-bottom: 1pt solid var(--ink); padding: 3px 6px 3px 0; }
+td { padding: 4.4px 7px 4.4px 0; border-bottom: .5pt solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 600; padding-right: 14px; }
+.note { background: var(--card); border-left: 2.4pt solid var(--accent); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 8px 0 10px; font-size: 10.8pt; }
+.note.dark { background: var(--dark); color: #eceae6; border-left-color: #0a84ff; }
+.pull { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 19pt; line-height: 1.22; font-style: italic; color: var(--ink); border-top: 2pt solid var(--accent); padding-top: 8px; margin: 6px 0 10px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 8mm; margin: 8px 0 10px; }
+.stat { border-top: 1.4pt solid var(--ink); padding-top: 5px; }
+.stat .v { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 27pt; line-height: 1; font-weight: 600; white-space: nowrap; }
+.stat .v small { font-size: 12pt; color: var(--ink2); font-weight: 400; }
+.stat .l { font-size: 9.6pt; color: var(--ink2); margin-top: 3px; }
+figure { margin: 6px 0 8px; }
+figure img, figure svg { display: block; max-width: 100%; }
+figcaption { font-size: 9pt; color: var(--ink2); font-style: italic; margin-top: 5px; }
+.shot { border-radius: 9px; overflow: hidden; box-shadow: 0 1.2mm 4mm rgba(38,35,30,.22), 0 0 0 .4pt rgba(38,35,30,.25); background: #000; }
+.shot img { width: 100%; }
+.full { grid-column: 1 / -1; }
+.band { position: absolute; left: 0; right: 0; background: var(--dark); color: #fff; }
+.card { background: var(--card); border: .5pt solid var(--line); border-radius: 9px; padding: 8px 10px; }
+.card h4 { margin-top: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; }
+.sw { border-radius: 8px; padding: 8px 8px 6px; font-size: 8.6pt; border: .5pt solid rgba(0,0,0,.12); }
+.sw b { display: block; font-size: 10pt; }
+.pillx { display: inline-block; border-radius: 99px; background: #ece6da; padding: 1px 9px; font-size: 8pt; font-weight: 600; }
+.mk { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 9.6pt; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 1.4pt #fff; }
+.legend { counter-reset: lg; list-style: none; padding: 0; margin: 0; font-size: 10.4pt; }
+.legend li { position: relative; padding-left: 22px; margin: 4px 0; }
+.legend li::before { counter-increment: lg; content: counter(lg); position: absolute; left: 0; top: 1px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8.6pt; font-weight: 700; line-height: 15px; text-align: center; }
+
+/* couverture */
+.cover { padding: 0; background: var(--paper); }
+.cover .art { position: absolute; left: 127mm; top: 0; width: 170mm; height: 210mm; object-fit: cover; }
+.cover .plate { position: absolute; left: 15mm; top: 15mm; bottom: 15mm; width: 100mm; padding: 10mm 0 0; display: flex; flex-direction: column; }
+.cover h1 { font-size: 41pt; letter-spacing: -.02em; line-height: 1; margin: 6px 0 8px; }
+.cover .kind { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 22pt; font-style: italic; line-height: 1.18; margin-bottom: 10px; }
+.cover .sub p { font-size: 11.6pt; color: #3a352d; margin-bottom: 5px; }
+.cover .meta { margin-top: auto; font-size: 8.8pt; color: var(--ink2); border-top: .6pt solid var(--line); padding-top: 6px; }
+.cover .meta b { color: var(--ink); }
+
+/* ouverture de chapitre */
+.opener { padding: 0; }
+.opener .art { position: absolute; left: 0; top: 0; width: 112mm; height: 210mm; object-fit: cover; }
+.opener .txt { position: absolute; left: 126mm; right: 15mm; top: 34mm; bottom: 14mm; }
+.opener .num { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 96pt; line-height: .85; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+.opener.right .art { left: auto; right: 0; }
+.opener .one { min-width: 0; }
+.opener.right .txt { left: 15mm; right: 126mm; }
+
+/* sommaire */
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; }
+.toc .it { display: grid; grid-template-columns: 17mm 1fr auto; align-items: baseline; padding: 4.4px 0; border-bottom: .5pt solid var(--line); }
+.toc .it .n { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 17pt; color: var(--accent); }
+.toc .it .t { font-size: 11.4pt; font-weight: 600; }
+.toc .it .p { font-size: 9.6pt; color: var(--ink2); }
+.dark-page { background: var(--dark); color: #eceae6; }
+.dark-page .rh, .dark-page .rf { color: #8d8a85; }
+.dark-page .rf b { color: #fff; }
+.dark-page h2, .dark-page h3 { color: #fff; }
+.dark-page td { border-color: #2e2e33; }
+.dark-page th { color: #9a978f; border-color: #55534e; }
+</style></head><body>
+<section class="page cover"><img class="art" src="../img/cover-presentation.jpg" alt="">
+<div class="plate"><div class="kick">DESKTOP MAC TOOLKIT</div><h1><span class="nm"><span class="m">h</span>dCLEANER</span></h1>
+<div class="kind">Présentation<br><span style="color:#5f594d">Overview</span></div>
+<div class="sub"><p>Voir ce qui encombre votre disque, choisir ce qui part, puis libérer la place.</p><p style="color:#4f493f">See what is filling your disk, choose what goes, then free the space.</p></div>
+<div class="meta"><b>Version 1.9.6</b> · 25 décembre 2026 · December 25, 2026<br>Starbudweiser &amp; Claude Code (Anthropic) · MIT · github.com/starbudweiser/hdCLEANER</div></div></section>
+<section class="page "><div class="kick">Sommaire · Contents</div><h2>Sommaire <span style="color:#5f594d;font-style:italic">/ Contents</span></h2><div class="toc" style="margin-top:10px"><div class="it"><span class="n">1</span><span class="t">Pourquoi <span class="nm"><span class="m">h</span>dCLEANER</span><br><span style="font-weight:400;color:#5f594d">Why <span class="nm"><span class="m">h</span>dCLEANER</span></span></span><span class="p">3</span></div><div class="it"><span class="n">2</span><span class="t">Comment ça marche<br><span style="font-weight:400;color:#5f594d">How it works</span></span><span class="p">6</span></div><div class="it"><span class="n">3</span><span class="t">En bref<br><span style="font-weight:400;color:#5f594d">At a glance</span></span><span class="p">8</span></div><div class="it"><span class="n">4</span><span class="t">Licence et soutien<br><span style="font-weight:400;color:#5f594d">License and support</span></span><span class="p">10</span></div></div><div style="margin-top:10mm;height:78mm;border-radius:10px;background:#ebd5b8 url(../img/cover-presentation.jpg) center/cover no-repeat"></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.9.6</span><b>2</b></div></section>
+<section class="page opener"><img class="art" src="../img/start.jpg" alt="">
+<div class="txt"><div class="num">1</div><div class="one"><div class="col">
+<div class="kick">Présentation · Overview</div><h2 style="font-size:30pt">Pourquoi <span class="nm"><span class="m">h</span>dCLEANER</span></h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">Why <span class="nm"><span class="m">h</span>dCLEANER</span></h2>
+<p class="lead">Caches, journaux, installeurs oubliés et restes d'applis s'accumulent. <span class="nm"><span class="m">h</span>dCLEANER</span> montre ce que chaque catégorie libérerait et ne supprime que ce que vous avez coché et confirmé.</p><p class="lead" style="color:#5f594d">Caches, logs, forgotten installers and leftovers from old apps pile up. <span class="nm"><span class="m">h</span>dCLEANER</span> shows what each category would free and only removes what you tick and confirm.</p></div></div></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">h</span>dCLEANER</span> · Présentation · Overview</span><span>Présentation · Overview</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Présentation · Overview</div><h2>Ce que fait <span class="nm"><span class="m">h</span>dCLEANER</span></h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">What <span class="nm"><span class="m">h</span>dCLEANER</span> does</h2></div></div><div class="bi "><div class="col" lang="fr"><div class="grid2"><div class="card"><h4 style="margin-top:0">Nettoyer</h4><p style="margin:0">19 catégories avec leur taille, désinstallation d'applis avec leurs fichiers, doublons, rangement par type.</p></div><div class="card"><h4 style="margin-top:0">Analyser</h4><p style="margin:0">Carte du disque en rectangles, chronologie de l'espace libre, antivirus basé sur les règles XProtect d'Apple.</p></div><div class="card"><h4 style="margin-top:0">Outils</h4><p style="margin:0">Entretien de macOS, réparation des droits, fichiers invisibles, corrections du menu « Ouvrir avec », des extensions et des vignettes.</p></div><div class="card"><h4 style="margin-top:0">Surveiller</h4><p style="margin:0">Alerte quand l'espace libre passe sous un seuil, icône dans la barre des menus, lancement possible à l'ouverture de session.</p></div></div></div><div class="col" lang="en"><div class="grid2"><div class="card"><h4 style="margin-top:0">Clean</h4><p style="margin:0">19 categories with their size, app uninstalling with related files, duplicates, sorting by file type.</p></div><div class="card"><h4 style="margin-top:0">Analyze</h4><p style="margin:0">Disk map drawn as rectangles, free space timeline, antivirus based on Apple's XProtect rules.</p></div><div class="card"><h4 style="margin-top:0">Tools</h4><p style="margin:0">macOS maintenance, permission repair, hidden files, fixes for the Open With menu, extensions and thumbnails.</p></div><div class="card"><h4 style="margin-top:0">Monitor</h4><p style="margin:0">Alert when free space drops below a threshold, menu bar icon, optional launch at login.</p></div></div></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.9.6</span><b>4</b></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">h</span>dCLEANER</span> · Présentation · Overview</span><span>Présentation · Overview</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Aperçu · Overview</div><h2>Où va la place</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Where the space goes</h2></div></div><div class="bi "><div class="col" lang="fr"><figure><div class="shot" style="width:100%"><img src="../img/apercu-fr.png" alt="" style=""></div><figcaption>L'écran d'accueil après une analyse : espace utilisé, catégories triées par taille, étiquette « sûr » ou « à vérifier ». Données de démonstration.</figcaption></figure></div><div class="col" lang="en"><figure><div class="shot" style="width:100%"><img src="../img/apercu-en.png" alt="" style=""></div><figcaption>The home screen after a scan: used space, categories sorted by size, each tagged safe or to review. Demo data.</figcaption></figure></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.9.6</span><b>5</b></div></section>
+<section class="page opener right"><img class="art" src="../img/clean.jpg" alt="">
+<div class="txt"><div class="num">2</div><div class="one"><div class="col">
+<div class="kick">Fonctionnement · How it works</div><h2 style="font-size:30pt">Comment ça marche</h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">How it works</h2>
+<p class="lead">Analyser, relire, confirmer. Les données qui se régénèrent seules sont supprimées, vos fichiers vont à la Corbeille.</p><p class="lead" style="color:#5f594d">Scan, review, confirm. Data that rebuilds itself is deleted, your own files go to the Trash.</p></div></div></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">h</span>dCLEANER</span> · Présentation · Overview</span><span>Fonctionnement · How it works</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Fonctionnement · How it works</div><h2>En trois étapes</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">In three steps</h2></div></div><div class="bi "><div class="col" lang="fr"><div style="display:flex;gap:9px;margin:5px 0"><span class="serif m" style="font-size:25pt;line-height:.9;min-width:20px">1</span><div><b>Analyser.</b> « Tout analyser » parcourt les emplacements habituels et calcule la taille de chaque catégorie.</div></div><div style="display:flex;gap:9px;margin:5px 0"><span class="serif m" style="font-size:25pt;line-height:.9;min-width:20px">2</span><div><b>Relire.</b> Après une analyse, seuls les caches d'applis, de navigateurs, de photos iOS et de Musique, ainsi que les journaux d'applis, sont cochés. Le reste attend votre choix.</div></div><div style="display:flex;gap:9px;margin:5px 0"><span class="serif m" style="font-size:25pt;line-height:.9;min-width:20px">3</span><div><b>Confirmer.</b> Une dernière fenêtre dit ce qui sera effacé, ce qui ira à la Corbeille et ce qui demande le mot de passe administrateur.</div></div></div><div class="col" lang="en"><div style="display:flex;gap:9px;margin:5px 0"><span class="serif m" style="font-size:25pt;line-height:.9;min-width:20px">1</span><div><b>Scan.</b> “Scan everything” goes through the usual places and sizes each category.</div></div><div style="display:flex;gap:9px;margin:5px 0"><span class="serif m" style="font-size:25pt;line-height:.9;min-width:20px">2</span><div><b>Review.</b> After a scan, only app, browser, iOS photo and Music caches, plus app logs, are ticked. The rest waits for you.</div></div><div style="display:flex;gap:9px;margin:5px 0"><span class="serif m" style="font-size:25pt;line-height:.9;min-width:20px">3</span><div><b>Confirm.</b> A last dialog says what will be erased, what goes to the Trash and what needs the administrator password.</div></div></div></div><div class="bi "><div class="col" lang="fr"><figure><div class="shot" style="width:92%"><img src="../img/nettoyage-fr.png" alt="" style=""></div><figcaption>Les catégories à gauche, le détail à droite.</figcaption></figure></div><div class="col" lang="en"><figure><div class="shot" style="width:92%"><img src="../img/nettoyage-en.png" alt="" style=""></div><figcaption>Categories on the left, details on the right.</figcaption></figure></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.9.6</span><b>7</b></div></section>
+<section class="page opener"><img class="art" src="../img/brief.jpg" alt="">
+<div class="txt"><div class="num">3</div><div class="one"><div class="col">
+<div class="kick">En bref · At a glance</div><h2 style="font-size:30pt">En bref</h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">At a glance</h2>
+<p class="lead">La fiche technique et ce que <span class="nm"><span class="m">h</span>dCLEANER</span> ne fait pas.</p><p class="lead" style="color:#5f594d">Technical facts and what <span class="nm"><span class="m">h</span>dCLEANER</span> does not do.</p></div></div></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">h</span>dCLEANER</span> · Présentation · Overview</span><span>En bref · At a glance</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">En bref · At a glance</div><h2>Fiche technique</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Facts and limits</h2></div></div><div class="bi "><div class="col" lang="fr"><table><tr><th>Sujet</th><th>Détail</th></tr><tr><td>Version</td><td>1.9.6, licence MIT</td></tr><tr><td>Système</td><td>macOS 14 Sonoma ou plus récent</td></tr><tr><td>Langues</td><td>français, anglais, espagnol, italien</td></tr><tr><td>Antivirus</td><td>moteur YARA embarqué, règles XProtect d'Apple et règles propres aux éléments de démarrage</td></tr><tr><td>Mises à jour</td><td>vérification quotidienne sur GitHub, installation avec votre accord</td></tr></table></div><div class="col" lang="en"><table><tr><th>Topic</th><th>Detail</th></tr><tr><td>Version</td><td>1.9.6, MIT license</td></tr><tr><td>System</td><td>macOS 14 Sonoma or later</td></tr><tr><td>Languages</td><td>French, English, Spanish, Italian</td></tr><tr><td>Antivirus</td><td>bundled YARA engine, Apple's XProtect rules plus rules for startup items</td></tr><tr><td>Updates</td><td>daily check on GitHub, installed only with your consent</td></tr></table></div></div><div class="bi "><div class="col" lang="fr"><h3>Ce que <span class="nm"><span class="m">h</span>dCLEANER</span> ne fait pas</h3></div><div class="col" lang="en"><h3>What <span class="nm"><span class="m">h</span>dCLEANER</span> does not do</h3></div></div><div class="bi "><div class="col" lang="fr"><ul><li>Les caches de navigateurs sont les seules données de navigation concernées : historique, cookies et mots de passe restent.</li><li>Il ne coche jamais d'office les fichiers personnels ni les éléments système.</li><li>Il ne propose pas les caches d'Apple ni ceux des modèles d'IA, longs à refaire.</li><li>Certains dossiers (Mail, Safari, conteneurs) demandent l'Accès complet au disque.</li></ul></div><div class="col" lang="en"><ul><li>Browser caches are the only browsing data it touches: history, cookies and passwords stay.</li><li>It never ticks personal files or system items by itself.</li><li>It does not offer Apple's caches or AI model caches, which are slow to rebuild.</li><li>Some folders (Mail, Safari, containers) need Full Disk Access.</li></ul></div></div><div class="bi "><div class="col" lang="fr"><div class="note"><span class="nm"><span class="m">h</span>dCLEANER</span> est une version personnelle inspirée de Disk Cleaner d'AppYogi, sans lien avec ses auteurs.</div></div><div class="col" lang="en"><div class="note"><span class="nm"><span class="m">h</span>dCLEANER</span> is a personal take on AppYogi's Disk Cleaner, not affiliated with its authors.</div></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.9.6</span><b>9</b></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">h</span>dCLEANER</span> · Présentation · Overview</span><span>Licence · License</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Licence et soutien · License and support</div><h2>Libre et gratuit</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Free and open source</h2></div></div><div class="bi "><div class="col" lang="fr"><div class="ident"><img src="../../assets/icon.png" alt=""><div class="lead" style="font-size:13pt"><span class="nm"><span class="m">h</span>dCLEANER</span> fait partie du DESKTOP MAC TOOLKIT.</div></div></div><div class="col" lang="en"><div class="ident"><img src="../../assets/icon.png" alt=""><div class="lead" style="font-size:13pt"><span class="nm"><span class="m">h</span>dCLEANER</span> is part of the DESKTOP MAC TOOLKIT.</div></div></div></div><div class="bi "><div class="col" lang="fr"><span class="tag">Français</span><p class=""><span class="nm"><span class="m">h</span>dCLEANER</span> est publié sous <b>licence MIT</b>, en l'état et sans garantie. Code source : <b>github.com/starbudweiser/hdCLEANER</b>.</p></div><div class="col" lang="en"><span class="tag">English</span><p class=""><span class="nm"><span class="m">h</span>dCLEANER</span> is released under the <b>MIT license</b>, as is and without warranty. Source code: <b>github.com/starbudweiser/hdCLEANER</b>.</p></div></div><div class="bi "><div class="col" lang="fr"><div class="note"><b>Soutenir le projet</b> (facultatif, sans contrepartie) : github.com/sponsors/starbudweiser.</div></div><div class="col" lang="en"><div class="note"><b>Support the project</b> (optional, no reward expected): github.com/sponsors/starbudweiser.</div></div></div><div class="bi "><div class="col" lang="fr"><div class="stats"><div class="stat"><div class="v">19</div><div class="l">catégories de nettoyage</div></div><div class="stat"><div class="v">4</div><div class="l">langues</div></div><div class="stat"><div class="v">1.9.6</div><div class="l">version décrite ici</div></div></div></div><div class="col" lang="en"><div class="stats"><div class="stat"><div class="v">19</div><div class="l">cleanup categories</div></div><div class="stat"><div class="v">4</div><div class="l">languages</div></div><div class="stat"><div class="v">1.9.6</div><div class="l">version described here</div></div></div></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.9.6</span><b>10</b></div></section>
+</body></html>
